@@ -175,6 +175,7 @@ struct IoHomeQueueEntry
   bool ownedStatusPoll=false;
   bool trackedStatusPoll=false;
   bool statusPollRfStarted=false;
+  bool automaticPosition=false; // use the existing padding before statusPollEpoch
   uint32_t statusPollEpoch=0;
   bool batteryDiagnostic=false;
   uint32_t keyPrimitiveToken;
@@ -213,7 +214,6 @@ struct IoHomeQueueEntry
   uint8_t productActivation[10];
   uint8_t productActivationLength;
   uint8_t productActivationFamily;
-  bool automaticPosition=false;
   bool twoWayProfileBoundExecute=false;                 // frozen profile-qualified expert execution
   bool twoWayMovementFp;                       // MP movement with the selected speed FP
   bool twoWayFp;                               // profile-selected functional parameter

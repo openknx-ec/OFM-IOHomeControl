@@ -20187,7 +20187,7 @@ TEST(protocol_limitation_strict_reply_preserves_unrecognized_fields) {
     IoHomeFrame f;f.init();f.commandId=IoHomeCommand::LimitationStatusResponse;
     const uint8_t raw[]={0xFF,0xD8,0x00,0xA5,0xFE};std::memcpy(f.data,raw,5);f.dataLen=5;
     IoHomeLimitationStatus out;ASSERT_TRUE(ioHomeDecodeLimitationStatus(f,out));
-    ASSERT_EQ(out.statusByte,0xFF);ASSERT_EQ(out.resultCode,31);ASSERT_EQ(out.state,7);ASSERT_TRUE(!out.valid);ASSERT_EQ(out.valueRaw,0xD800);ASSERT_EQ(out.originator,0xA5);
+    ASSERT_EQ(out.statusByte,0xFF);ASSERT_EQ(out.resultCode(),31);ASSERT_EQ(out.state(),7);ASSERT_TRUE(!out.valid);ASSERT_EQ(out.valueRaw,0xD800);ASSERT_EQ(out.originator,0xA5);
     ASSERT_TRUE(!out.normalValue());ASSERT_EQ(out.percent(),-1);ASSERT_TRUE(std::memcmp(out.raw,raw,5)==0);
     for(uint8_t size:{0,4,6}){f.dataLen=size;ASSERT_TRUE(!ioHomeDecodeLimitationStatus(f,out));ASSERT_TRUE(!out.valid);}
     f.dataLen=5;f.commandId=IoHomeCommand::StatusUpdate;ASSERT_TRUE(!ioHomeDecodeLimitationStatus(f,out));
@@ -20211,7 +20211,7 @@ TEST(protocol_limitation_coherent_ranges_and_unknown_states) {
     s.accept(IoHomeLimitationType::Maximum,limitationValue(0xD800),2);ASSERT_TRUE(!s.coherent);
     s.begin(123,7,4);s.accept(IoHomeLimitationType::Minimum,limitationValue(0xBA00),1);
     s.accept(IoHomeLimitationType::Maximum,limitationValue(0x1400),2);ASSERT_TRUE(!s.coherent);
-    s.begin(123,7,5);auto unknown=limitationValue(0);unknown.parameterId=17;
+    s.begin(123,7,5);auto unknown=limitationValue(0);unknown.valid=false;
     s.accept(IoHomeLimitationType::Minimum,unknown,1);s.accept(IoHomeLimitationType::Maximum,limitationValue(0xC800),2);ASSERT_TRUE(!s.coherent);
 }
 TEST(protocol_limitation_pair_handles_clock_wrap_and_refresh_replacement) {
@@ -25557,7 +25557,7 @@ TEST(protocol_limitation_result_state_is_not_parameter) {
         f.data[0]=status;IoHomeLimitationStatus out;
         ASSERT_TRUE(ioHomeDecodeLimitationStatus(f,out));ASSERT_EQ(out.statusByte,status);
         ASSERT_EQ(out.valid,status<8);ASSERT_EQ(out.normalValue(),status<8);
-        ASSERT_EQ(out.state,status&7);ASSERT_EQ(out.resultCode,status>>3);
+        ASSERT_EQ(out.state(),status&7);ASSERT_EQ(out.resultCode(),status>>3);
     }
 }
 TEST(controller_limitation_success_with_state_bits_and_failure_no_dry) {
