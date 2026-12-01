@@ -1258,6 +1258,8 @@ public:
   const IoHomeCollisionEvidence &collisionFirst() const {return mCollisionFirst;}
   bool twoWayIdentityCollision() const { return mIdentityCollisionNode == mOwnNodeId && mOwnNodeId != 0; }
 
+  bool resyncOneWayCounter(uint8_t channel,uint32_t expectedNode,uint16_t lastUsed,bool confirmed);
+
   // Set system key (16 bytes AES-128)
   void setSystemKey(const uint8_t *iKey);
   const uint8_t *getSystemKey() const;

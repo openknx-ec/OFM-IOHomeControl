@@ -25603,3 +25603,21 @@ TEST(controller_explicit_bursts_have_four_copies_without_fixed_gap) {
         ASSERT_EQ(ch.getSequence1W(),1);
     }
 }
+
+TEST(controller_oneway_counter_resync_is_confirmed_forward_only_and_durable) {
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1},changed[16]={2};
+    initOneWayPairingModeControllerForTest(c,m,ch,0x123456,0x654321,key);
+    const auto node=ch.getOneWayControllerNodeId();
+    ASSERT_TRUE(!c.resyncOneWayCounter(0,node,1000,false));
+    ASSERT_TRUE(!c.resyncOneWayCounter(0,node+1,1000,true));
+    ASSERT_TRUE(!c.resyncOneWayCounter(0,node,UINT16_MAX,true));
+    ASSERT_TRUE(c.resyncOneWayCounter(0,node,1000,true));
+    const auto d=c.oneWaySequenceDiagnostics(0);ASSERT_TRUE(d.durableKnown);ASSERT_TRUE(d.durableHighWater>1000);
+    ASSERT_EQ(ch.getSequence1W(),1000);
+    ASSERT_TRUE(!c.resyncOneWayCounter(0,node,999,true));
+    ASSERT_TRUE(!c.resyncOneWayCounter(0,node,d.durableHighWater,true));
+    c.setSystemKey(changed);ASSERT_MEM_EQ(ch.getOneWayControllerKey(),key,16);
+    ASSERT_TRUE(c.resyncOneWayCounter(0,node,2000,true));
+    c.testFailReservationWrites(true);ASSERT_TRUE(!c.resyncOneWayCounter(0,node,3000,true));
+    ASSERT_EQ(ch.getSequence1W(),2000);ASSERT_TRUE(c.oneWayRecoveryRequired());
+}

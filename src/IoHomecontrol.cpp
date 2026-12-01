@@ -4403,6 +4403,7 @@ void IoHomecontrol::showHelp()
     openknx.console.printHelpLine("iohc sensor info NODE", "Read paired sensor information with 8B FF; no subscription write");
     openknx.console.printHelpLine("iohc sensor read NODE", "Read paired sensor status; preserve unknown physical units");
     openknx.console.printHelpLine("iohc 2wrecovery status", "Checked network identity/bindings persistence status; failure blocks 2W TX");
+    openknx.console.printHelpLine("iohc 1wrecovery resync CH NODE LAST_USED confirm", "Forward-only durable counter recovery for this identity; decimal counter");
     openknx.console.printHelpLine("iohc 1wrecovery status", "Durable sequence fault; never rolls counters back");
     openknx.console.printHelpLine("iohc status", "Show all channel status");
     openknx.console.printHelpLine("iohcNN status", "Show channel NN detail");
@@ -5481,6 +5482,13 @@ bool IoHomecontrol::processCommand(const std::string iCmd, bool iDebugKo)
     if(lSub=="2wrecovery status") {
         logInfoP("2W persistence: ready=%u failed=%u committed=%u; restore/storage repair required on failure; no automatic erase",mNetworkStoreReady,mNetworkStoreFailed,mNetworkHasCommit);
         return true;
+    }
+    if(lSub.rfind("1wrecovery resync ",0)==0) {
+        unsigned channel=0,node=0,counter=0;char confirmation[16]{},extra=0;
+        const bool valid=sscanf(lSub.c_str(),"1wrecovery resync %u %x %u %15s %c",&channel,&node,&counter,confirmation,&extra)==4&&
+            channel>=1&&channel<=mNumChannels&&node<=0xFFFFFF&&counter<=UINT16_MAX&&!strcmp(confirmation,"confirm");
+        logInfoP("1W counter resync: %s; forward-only local administration, no RF TX or enrollment, peer acceptance unknown",
+            valid&&mController.resyncOneWayCounter(channel-1,node,counter,true)?"durably reserved":"rejected");return true;
     }
     if (lSub == "1wrecovery status")
     {

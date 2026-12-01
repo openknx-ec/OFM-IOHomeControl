@@ -7672,6 +7672,32 @@ IoHomeController::OneWaySequenceDiagnostics IoHomeController::oneWaySequenceDiag
     return d;
 }
 
+bool IoHomeController::resyncOneWayCounter(uint8_t channel,uint32_t expectedNode,uint16_t lastUsed,bool confirmed)
+{
+    if(!confirmed||!idleForManagedOperation()||!mModule||channel>=16||mReservationFailed||
+       lastUsed>=UINT16_MAX-IOHC_1W_SEQUENCE_RESERVE_WINDOW)return false;
+    auto *profile=oneWayProfileForChannel(mModule->getChannel(channel));
+    if(!profile||!profile->is1W()||!profile->hasOneWayControllerIdentity()||
+       profile->getOneWayControllerNodeId()!=expectedNode)return false;
+    const uint8_t owner=channelIndexFor(profile);
+    if(owner>=16||lastUsed<=profile->getSequence1W()||lastUsed<=profile->getReservedSequence1W())return false;
+    const auto *key=profile->getOneWayControllerKey();uint16_t durable=0;
+    const auto loaded=mReservationJournal.load(owner,expectedNode,key,durable);
+    if(loaded!=IoHomeDurableReservation::Load::Empty&&loaded!=IoHomeDurableReservation::Load::Found)return false;
+    if(loaded==IoHomeDurableReservation::Load::Found&&lastUsed<=durable)return false;
+    const uint16_t reserved=lastUsed+IOHC_1W_SEQUENCE_RESERVE_WINDOW;
+    if(!mReservationJournal.commit(owner,expectedNode,key,reserved)) {
+        mReservationFailed=true;mOneWayRecovery=OneWayRecovery::CommitFailed;return false;
+    }
+    profile->setSequence1W(lastUsed);profile->setReservedSequence1W(reserved);
+    mReservationNodes[owner]=expectedNode;std::memcpy(mReservationKeys[owner],key,16);
+    mReservationLoaded[owner]=true;mReservationWatermarks[owner]=reserved;
+    mReservationDurableKnown[owner]=true;mReservationDurableWatermarks[owner]=reserved;
+    mReservationPossibleDesync[owner]=true; // motor acceptance still unconfirmed
+    openknx.flash.save(true);
+    return true;
+}
+
 bool IoHomeController::nextSequence1W(IoHomecontrolChannel *iProfile, bool iForceFlashSave, uint16_t &sequence)
 {
     if (!iProfile || mReservationFailed)
