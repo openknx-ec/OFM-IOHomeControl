@@ -4450,15 +4450,13 @@ bool IoHomeController::startPairing(uint8_t iChannelIndex, uint32_t iKnownNodeId
 {
     mLastPairStartStatus = PairStartStatus::Ok;
     mLastPairStartBlockedState = mState;
-    mPairing2WMode = Pairing2WMode::Normal;
+    if(mInboundActive) {
+        mLastPairStartStatus=PairStartStatus::Busy;return false;
+    }
 
     if (mKeyExtractArmed||mObjectRead.active())
     {
         mLastPairStartStatus = PairStartStatus::Busy;
-        mPairingTelemetry = {PairingOutcome::StartRejected, PairingOutcome::StartRejected,
-                             iChannelIndex, iKnownNodeId & 0x00FFFFFF, 0xFF, 0, 0};
-        recordPairingDiagnostic(PairingOutcome::StartRejected,
-                                "Stop 2W key extraction before starting pairing.");
         return false;
     }
 
@@ -4466,10 +4464,6 @@ bool IoHomeController::startPairing(uint8_t iChannelIndex, uint32_t iKnownNodeId
         mState <= ControllerState::PairFailed)
     {
         mLastPairStartStatus = PairStartStatus::Busy;
-        mPairingTelemetry = {PairingOutcome::StartRejected, PairingOutcome::StartRejected,
-                             iChannelIndex, iKnownNodeId & 0x00FFFFFF, 0xFF, 0, 0};
-        recordPairingDiagnostic(PairingOutcome::StartRejected,
-                                "Wait for the active pairing transaction to finish or cancel it first.");
         return false;
     }
 
@@ -4479,6 +4473,7 @@ bool IoHomeController::startPairing(uint8_t iChannelIndex, uint32_t iKnownNodeId
         return false;
     }
 
+    mPairing2WMode = Pairing2WMode::Normal;
     beginPairingTelemetry(iChannelIndex, iKnownNodeId);
 
     if (mState != ControllerState::Idle)
@@ -5528,9 +5523,7 @@ const IoHomeController::PassiveKeyResult &IoHomeController::passiveKeyResult() c
 
 bool IoHomeController::startKeyExtraction(uint32_t iTimeoutMs)
 {
-    if(mObjectRead.active())return false;
-    if (mState != ControllerState::Idle)
-        return false;
+    if(!idleForManagedOperation())return false;
 
     clearKeyExtractResult();
     mKeyExtractThrowawayId = generateKeyExtractNodeId();

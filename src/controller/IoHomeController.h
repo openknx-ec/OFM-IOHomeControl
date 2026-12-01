@@ -1295,7 +1295,7 @@ public:
   int16_t carrierSenseThreshold() const;
   IoHomeRadioPolicy &hostRadioPolicy(){return mHostRadioPolicy;}
   bool idleForManagedOperation() const {
-    return mState==ControllerState::Idle&&queueEmpty()&&!mCurrentCmd.active&&!mPassiveMode&&!mGatewayMode&&
+    return mState==ControllerState::Idle&&queueEmpty()&&!mCurrentCmd.active&&!mInboundActive&&!mPassiveMode&&!mGatewayMode&&
         !mOneWayKeyReceiveActive&&!mKeyExtractArmed&&!mControllerImport.active()&&mControllerImport.stage()!=IoHomeControllerKeyImport::Stage::Verified&&!mNetworkScanActive&&!registerReadActive()&&!mObjectRead.active()&&!mReceiveConfiguration.active()&&
         mGetKeyOfNode.stage!=GetKeyStage::Waiting&&mGetKeyOfNode.authentication!=GetKeyAuthentication::Pending&&mLimitationOwner==0xFF;
   }

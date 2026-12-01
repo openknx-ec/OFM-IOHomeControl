@@ -25621,3 +25621,13 @@ TEST(controller_oneway_counter_resync_is_confirmed_forward_only_and_durable) {
     c.testFailReservationWrites(true);ASSERT_TRUE(!c.resyncOneWayCounter(0,node,3000,true));
     ASSERT_EQ(ch.getSequence1W(),2000);ASSERT_TRUE(c.oneWayRecoveryRequired());
 }
+
+TEST(controller_responder_ownership_rejects_nested_management_without_retune) {
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1};
+    initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+    IoHomeFrame f;const uint8_t body[]={5,0x60,0x20,5,5,6,0,0,0,0};
+    buildStatusUpdateFrame(f,0x123456,0x654321,body,sizeof(body));ASSERT_TRUE(queueControllerResponse(c,f));
+    const auto state=c.state();const auto sent=c.radio().testTransmitCount();
+    ASSERT_TRUE(!c.idleForManagedOperation());ASSERT_TRUE(!c.startPairing(0,0x654321));
+    ASSERT_TRUE(!c.startKeyExtraction(10000));ASSERT_EQ(c.state(),state);ASSERT_EQ(c.radio().testTransmitCount(),sent);
+}
