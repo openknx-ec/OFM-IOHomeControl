@@ -63,6 +63,9 @@
 #ifndef ParamIOHC_cOneWayEnrollmentClasses
 #define ParamIOHC_cOneWayEnrollmentClasses 0
 #endif
+#ifndef ParamIOHC_cOneWayBurstWake
+#define ParamIOHC_cOneWayBurstWake 0
+#endif
 #ifndef ParamIOHC_cOneWayPowerClass
 #define ParamIOHC_cOneWayPowerClass 0
 #endif
@@ -360,8 +363,8 @@ void IoHomecontrolChannel::setup()
             : OneWayEnrollmentDestinationPolicy::Automatic);
     setConfigured1WEnrollmentClassMask(lOneWayEnrollmentClasses);
     setConfigured1WPowerClass(
-        lOneWayPowerClass <= static_cast<uint8_t>(OneWayPowerClass::WakeBurst)
-            ? static_cast<OneWayPowerClass>(lOneWayPowerClass)
+        lOneWayPowerClass <= static_cast<uint8_t>(OneWayPowerClass::ShortBurst)
+            ? (lOneWayPowerClass==3&&ParamIOHC_cOneWayBurstWake?OneWayPowerClass::WakeBurst:static_cast<OneWayPowerClass>(lOneWayPowerClass))
             : OneWayPowerClass::Automatic);
 #ifdef MVS_ParamBlockOffset
     mMovementMode = ParamMVS_cMovementMode <= 2 ? ParamMVS_cMovementMode : 0;

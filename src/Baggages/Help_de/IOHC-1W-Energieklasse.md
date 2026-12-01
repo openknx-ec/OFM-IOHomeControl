@@ -9,3 +9,5 @@ Legt die Präambel und das `LOW_POWER`-Bit für alle Telegramme fest, die mit di
 Für netzbetriebene VELUX-Produkte wie einen SML-Rollladen, der von einem KUX 110 versorgt wird, ist **Automatisch** beziehungsweise **Immer erreichbar** vorgesehen. Der KUX 110 ist dabei die 24-V-Spannungsversorgung, nicht der Funkaktor. Für Solar- oder Batterieempfänger ist **Low Power** vorgesehen; dieses sendet das von KLI-Fernbedienungen beobachtete Profil `1024/32/32/32` mit `LOW_POWER` nur auf der ersten Kopie.
 
 Die Energieklasse beschreibt den Empfänger, nicht die Anmeldeklasse: Auch bei KLI-312-Innenjalousien muss je nach Netz-, Solar- oder Batterieversorgung passend gewählt werden.
+
+Das neue optionale Burstprofil (Wert 3) sendet ohne feste Zwischenpause vier kurze Kopien. Das zugehörige Wake-Flag wählt stattdessen eine 515-ms-Wake-Kopie und drei kurze Kopien, unabhängig vom Hersteller. Bestehende Werte 0–2 behalten die historische Bitbelegung und ihr bisheriges Verhalten. Wake und Pausen sind keine Aussage über tatsächliche Bewegung. Die Diagnoseüberschreibung bleibt erhalten; erfolgreiche bisherige VELUX-Einstellungen werden nicht automatisch geändert.
