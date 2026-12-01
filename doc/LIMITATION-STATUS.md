@@ -28,7 +28,7 @@ Timer interpretation is KLF/API-derived: 0..252 = (n+1)*30 seconds; FD = unlimit
 
 ## Software verification
 
-Native tests cover exact requests and LOW_POWER, strict reply sizes/opcodes, preservation of unknown raw fields, originators/timer, coherent ranges, missing/stale/replaced pairs, clock wrap, changing node/key/context, wrong source/destination/parameter, single reads and timeout. Publication tests cover first inactive/active states, changes, unchanged samples and unknown timeouts. The KNX test compiles the real GroupObject methods against a stub ETS flag table and verifies fresh reads, expired reads, invalidation, disabled reads and unrelated-object behavior. ETS checks verify disabled defaults, 2W applicability and the output-only DPT/flags.
+Native tests cover exact requests and LOW_POWER, strict reply sizes/opcodes, preservation of unknown raw fields, originators/timer, coherent ranges, missing/stale/replaced pairs, clock wrap, changing node/key/context, wrong source/destination, rejected request parameters, single reads and timeout. Publication tests cover first inactive/active states, changes, unchanged samples and unknown timeouts. The KNX test compiles the real GroupObject methods against a stub ETS flag table and verifies fresh reads, expired reads, invalidation, disabled reads and unrelated-object behavior. ETS checks verify disabled defaults, 2W applicability and the output-only DPT/flags.
 
 ## Physical qualification — outstanding
 
