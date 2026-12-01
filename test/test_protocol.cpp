@@ -25738,3 +25738,19 @@ TEST(protocol_register_cross_read_reports_possible_echo_without_rejecting_equal_
     job.samples[1].result=Result::NoReply;ASSERT_EQ(crossReadResult(job),CrossReadResult::Insufficient);
     job.completed=2;ASSERT_EQ(crossReadResult(job),CrossReadResult::Insufficient);
 }
+
+namespace ExperimentalFavorites {
+#include "build/experimental_favorites.h"
+}
+TEST(golden_rf_corpus_experimental_favorite_originals_and_public_crypto) {
+    for(const auto &wire:ExperimentalFavorites::LaberningOriginal::frames) {
+        IoHomeFrame f;ASSERT_TRUE(f.deserializeRawWithOptionalCrc(wire.bytes,wire.length));
+        ASSERT_TRUE(f.commandId==IoHomeCommand::Private2||f.commandId==IoHomeCommand::Private2Response||
+            unsigned(f.commandId)==0x0A||f.commandId==IoHomeCommand::ChallengeRequest||f.commandId==IoHomeCommand::ChallengeResponse);
+    }
+    ASSERT_TRUE(sizeof(ExperimentalFavorites::LaberningOriginal::publicHmacs)/sizeof(ExperimentalFavorites::LaberningOriginal::publicHmacs[0])>=1);
+    for(const auto &proof:ExperimentalFavorites::LaberningOriginal::publicHmacs) {
+        uint8_t actual[6]{};ASSERT_TRUE(IoHomeCrypto::createHmac2W(proof.transcript,proof.length,proof.challenge,ExperimentalFavorites::LaberningOriginal::publicCorpusKey,actual));
+        ASSERT_MEM_EQ(actual,proof.mac,6);
+    }
+}

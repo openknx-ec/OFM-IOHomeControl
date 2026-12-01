@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "pr": "https://github.com/laberning/home_io_control/pull/269",
+  "entries": [
+    {
+      "id": "somfy_rs100_probe_private2_short_favorite_five_motors_sx1276",
+      "upstream_path": "tests/corpus/captures/probe/somfy_rs100_probe_private2_short_favorite_five_motors_sx1276.yaml",
+      "commit": "7da166a9f38a7f09213a24c200dcebe2595eeef7",
+      "source_url": "https://github.com/laberning/home_io_control/blob/7da166a9f38a7f09213a24c200dcebe2595eeef7/tests/corpus/captures/probe/somfy_rs100_probe_private2_short_favorite_five_motors_sx1276.yaml",
+      "local_path": "test/corpus/experimental-favorites/somfy_rs100_probe_private2_short_favorite_five_motors_sx1276.yaml",
+      "sha256": "0e6a099039864079a56cfadaf259e28f4be519ceedac4699cb91ad7550cfd47c",
+      "git_blob_sha1": "e21675356b6a5839d51bb5e8edd0ebc4f40bb239",
+      "classification": "original_imported",
+      "frame_count": 12,
+      "origin": "own-hardware",
+      "radio": "sx1276",
+      "key_mode": "unknown",
+      "physical_motion_evidence": "unknown",
+      "qualification": "experimental_not_OpenKNX_qualified"
+    },
+    {
+      "id": "somfy_rs100_exchange_set_favorite_position_sx1276",
+      "upstream_path": "tests/corpus/captures/exchange/somfy_rs100_exchange_set_favorite_position_sx1276.yaml",
+      "commit": "e5457f2d27e871128519cbfafd7e9b76cd922f07",
+      "source_url": "https://github.com/laberning/home_io_control/blob/e5457f2d27e871128519cbfafd7e9b76cd922f07/tests/corpus/captures/exchange/somfy_rs100_exchange_set_favorite_position_sx1276.yaml",
+      "local_path": "test/corpus/experimental-favorites/somfy_rs100_exchange_set_favorite_position_sx1276.yaml",
+      "sha256": "0808a3e382efc847902158a139c5c3a047f63e60da239469d673d1844c592f51",
+      "git_blob_sha1": "1a0b156db4773f64cbbeeba0fde900b3de6ca1bb",
+      "classification": "original_imported",
+      "frame_count": 4,
+      "origin": "own-hardware",
+      "radio": "sx1276",
+      "key_mode": "corpus",
+      "physical_motion_evidence": "unknown",
+      "qualification": "experimental_not_OpenKNX_qualified"
+    }
+  ]
+}

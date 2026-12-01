@@ -87,6 +87,19 @@ def load_captures(root=ROOT, manifest=None):
     sys.path.insert(0, str(root / "test/corpus/laberning_tools"))
     return manifest, [(entry, read_capture(root, entry)) for entry in manifest["entries"]]
 
+def load_experimental_favorites(root=ROOT):
+    manifest=json.loads((root/'test/corpus/experimental-favorites-manifest.json').read_text())
+    if manifest['schema']!=1 or len(manifest['entries'])!=2:
+        raise ValueError('unexpected experimental favorite inventory')
+    captures=[]
+    for entry in manifest['entries']:
+        if entry['qualification']!='experimental_not_OpenKNX_qualified':
+            raise ValueError('experimental evidence must not imply qualification')
+        document=read_capture(root,entry)
+        if document.get('phy','io_868')!='io_868':raise ValueError('experimental capture outside 868 MHz scope')
+        captures.append((entry,document))
+    return captures
+
 def sample_indices(frames):
     if len(frames) <= MAX_NATIVE_FRAMES:
         return list(range(len(frames)))
@@ -178,11 +191,14 @@ def generate(captures, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--generate", type=Path)
+    parser.add_argument("--experimental-generate", type=Path)
     parser.add_argument("--compare-upstream", type=Path)
     parser.add_argument("--inventory-report", type=Path)
     args = parser.parse_args()
     manifest, captures = load_captures()
     print("Pinned laberning corpus: %u original YAMLs, %u frames; hashes/schema/CRC/public-key safety passed" % (len(captures),sum(len(d["frames"]) for _,d in captures)))
+    if args.experimental_generate:
+        generate(load_experimental_favorites(),args.experimental_generate)
     if args.inventory_report:
         args.inventory_report.parent.mkdir(parents=True, exist_ok=True)
         args.inventory_report.write_text(json.dumps(inventory_report(manifest), indent=2) + "\n")

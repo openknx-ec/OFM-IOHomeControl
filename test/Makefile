@@ -37,6 +37,10 @@ CORPUS_GENERATED = build/laberning_captures.h
 $(CORPUS_GENERATED): $(shell find corpus -name "*.yaml") corpus/laberning-manifest.json $(wildcard corpus/laberning_tools/*.py) ../tools/laberning_corpus.py
 	$(PYTHON) ../tools/laberning_corpus.py --generate $@
 
+EXPERIMENTAL_GENERATED = build/experimental_favorites.h
+$(EXPERIMENTAL_GENERATED): corpus/experimental-favorites-manifest.json $(wildcard corpus/experimental-favorites/*.yaml) ../tools/laberning_corpus.py
+	$(PYTHON) ../tools/laberning_corpus.py --experimental-generate $@
+
 STEFAN_GENERATED = build/stefan_dual_controller.h
 $(STEFAN_GENERATED): corpus/stefan-dual-controller-20261027.json ../tools/generate_stefan_vectors.py
 	$(PYTHON) ../tools/generate_stefan_vectors.py $@
@@ -45,7 +49,7 @@ KUX_GENERATED = build/kux110_queue.h
 $(KUX_GENERATED): corpus/kux110-queue-issue230.json test_kux110_queue_capture.py
 	$(PYTHON) test_kux110_queue_capture.py --generate $@
 
-$(PROTOCOL_TARGET): $(STEFAN_GENERATED) $(CORPUS_GENERATED) $(KUX_GENERATED) $(wildcard corpus/*.h corpus/*.inc corpus/light-followup/*.h corpus/alignment-20261113/*.h ../src/protocol/*.h ../src/controller/*.h ../src/controller/*.inc) $(PROTOCOL_SRCS) mbedtls/aes.h test_registry.h ../src/radio/IoHomeAdaptiveCca.h ../src/radio/IoHomeTransmitIntent.h ../src/radio/IoHomeRfAccessPolicy.h ../src/radio/IoHomeDutyBudget.h ../src/protocol/IoHomeBatteryDiagnostics.h ../src/radio/RadioTestStub.h | $(BUILD_DIR)
+$(PROTOCOL_TARGET): $(EXPERIMENTAL_GENERATED) $(STEFAN_GENERATED) $(CORPUS_GENERATED) $(KUX_GENERATED) $(wildcard corpus/*.h corpus/*.inc corpus/light-followup/*.h corpus/alignment-20261113/*.h ../src/protocol/*.h ../src/controller/*.h ../src/controller/*.inc) $(PROTOCOL_SRCS) mbedtls/aes.h test_registry.h ../src/radio/IoHomeAdaptiveCca.h ../src/radio/IoHomeTransmitIntent.h ../src/radio/IoHomeRfAccessPolicy.h ../src/radio/IoHomeDutyBudget.h ../src/protocol/IoHomeBatteryDiagnostics.h ../src/radio/RadioTestStub.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -o $@ $(PROTOCOL_SRCS)
 
 $(SX1262_ERROR_TARGET): $(SX1262_ERROR_SRCS) | $(BUILD_DIR)
