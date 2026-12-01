@@ -1,3 +1,4 @@
+#include "protocol/IoHomeOneWayEstimate.h"
 #include "protocol/IoHomeAttemptEvidence.h"
 #include "protocol/IoHomePredictedEnd.h"
 #include "protocol/IoHomeControllerKeyImport.h"
@@ -25796,4 +25797,28 @@ TEST(controller_directed_pairing_declared_power_and_explicit_override_are_separa
         ASSERT_EQ(bool(tx.ctrlByte1&IOHC_CTRL1_LOW_POWER),low&&!forceMains);
         ASSERT_EQ(c.radio().testTransmitCount(),1U);c.cancelPairing();ASSERT_TRUE(!ch.isPaired());
     }
+}
+
+TEST(protocol_oneway_estimate_unknown_boot_own_ticket_stop_cancel_and_wrap) {
+    using E=IoHomeOneWayEstimate;E e;e.configure(E::Way::Timed,10000,20000);uint8_t command=0;
+    ASSERT_TRUE(!e.known);ASSERT_TRUE(!e.plan(50,0,command));
+    ASSERT_TRUE(e.plan(100,0,command));ASSERT_EQ(command,100);
+    e.queued(10,100,100);e.report(9,true,100);ASSERT_TRUE(!e.stopArmed&&e.pending);
+    e.report(10,true,200);ASSERT_TRUE(e.moving&&!e.known);e.tick(10200);ASSERT_TRUE(e.known);ASSERT_EQ(e.position,100);
+    ASSERT_TRUE(e.plan(50,10200,command));ASSERT_EQ(command,0);e.queued(11,command,50);
+    e.report(11,true,11000);ASSERT_TRUE(e.stopArmed);ASSERT_TRUE(!e.stopDue(20999));ASSERT_TRUE(e.stopDue(21000));
+    e.queued(12,0xD2,50);e.report(12,true,21000);ASSERT_TRUE(!e.moving&&e.known);ASSERT_FLOAT_EQ(e.position,50,0.01f);
+    ASSERT_TRUE(e.plan(0,21000,command));e.queued(13,0,0);e.report(13,false,21000);ASSERT_TRUE(!e.known&&!e.stopArmed);
+    e.known=true;e.position=0;e.queued(14,100,50);e.report(14,true,0xFFFFFF00);
+    ASSERT_TRUE(!e.stopDue(uint32_t(0xFFFFFF00U+4999)));ASSERT_TRUE(e.stopDue(uint32_t(0xFFFFFF00U+5000)));
+    e.invalidate();ASSERT_TRUE(!e.stopDue(10000)&&!e.known);
+}
+TEST(protocol_oneway_estimate_late_reports_frame_lights_and_new_configuration) {
+    using E=IoHomeOneWayEstimate;E e;e.configure(E::Way::Timed,10000,10000);e.known=true;e.position=0;
+    e.queued(1,100,25);e.queued(2,100,50);e.report(1,true,100);ASSERT_TRUE(e.pending&&!e.stopArmed);
+    e.report(2,true,200);ASSERT_TRUE(!e.stopArmed); // lost reference: never arm an unjustified stop
+    e.configure(E::Way::Frame,10000,10000);e.queued(3,50,50);e.report(3,true,300,true);
+    ASSERT_TRUE(e.known);ASSERT_EQ(e.position,50);ASSERT_TRUE(!e.stopArmed);
+    e.configure(E::Way::Timed,20000,10000);ASSERT_TRUE(!e.known);
+    e.known=true;e.position=100;e.queued(4,0,50);e.report(4,true,1000);e.otherCommand();ASSERT_TRUE(!e.stopArmed&&!e.known);
 }

@@ -412,6 +412,8 @@ void IoHomecontrolChannel::loop()
     updateBatteryKo();
     updateProfileParameterValidity();
     publishProductState();
+    if(oneWayEstimateEnabled()){updateOneWayEstimate();return;}
+    if(mOneWayValidPublished){updateOneWayEstimate();mOneWayValidPublished=false;}
     if (!isOperational())
         return;
 
@@ -660,6 +662,7 @@ void IoHomecontrolChannel::processInputKo(uint8_t iIoIndex, GroupObject &iKo)
 
 void IoHomecontrolChannel::onPositionFeedback(float iPositionPercent)
 {
+    if(oneWayEstimateEnabled())return;
     publishPositionFeedback(iPositionPercent, true);
     mOptimisticPosition.observe(mCurrentPosition);
 }
@@ -800,6 +803,7 @@ void IoHomecontrolChannel::onSlatFeedback(float iSlatPercent)
 
 void IoHomecontrolChannel::onScalarFeedback(float iPercent)
 {
+    if(oneWayEstimateEnabled())return;
     // Binary/light/heating status shares the channel's numeric state but is
     // not published as a cover-position KO.
     const IoHomeProfileDescriptor *lDescriptor = getEffectiveProfileDescriptor();
@@ -1480,7 +1484,7 @@ bool IoHomecontrolChannel::hasOneWayControllerIdentity() const
 void IoHomecontrolChannel::setConfigured1WProfileChannel(uint8_t iChannelIndex) { mConfigured1WProfileChannel = iChannelIndex; }
 uint8_t IoHomecontrolChannel::getConfigured1WProfileChannel() const { return mConfigured1WProfileChannel; }
 bool IoHomecontrolChannel::is1W() const { return mIs1W; }
-void IoHomecontrolChannel::setIs1W(bool iIs1W) { if(mIs1W!=iIs1W){mWindowMainOnly=false;clearStatusPollTracking();clearLastDeviceEvent();}mIs1W = iIs1W; }
+void IoHomecontrolChannel::setIs1W(bool iIs1W) { if(mIs1W!=iIs1W){mOneWayEstimate.invalidate();mWindowMainOnly=false;clearStatusPollTracking();clearLastDeviceEvent();}mIs1W = iIs1W; }
 void IoHomecontrolChannel::setConfigured1WTargetNodeId(uint32_t iNodeId) { mConfigured1WTargetNodeId = iNodeId & 0x00FFFFFF; }
 uint32_t IoHomecontrolChannel::getConfigured1WTargetNodeId() const { return mConfigured1WTargetNodeId; }
 void IoHomecontrolChannel::setConfigured1WBroadcastType(uint8_t iBroadcastType) { mConfigured1WBroadcastType = iBroadcastType & 0x3F; }
@@ -1525,6 +1529,18 @@ void IoHomecontrolChannel::sendPositionCommand(float iPercent, uint8_t iSlatPerc
                   lDescriptor ? lDescriptor->label : "unknown profile");
         return;
     }
+    if(oneWayEstimateEnabled()) {
+        uint8_t parameter=0;const float target=clampPercent(iPercent);
+        if(!mOneWayEstimate.plan(target,millis(),parameter))return;
+        uint8_t wire=parameter;if(wire<=100&&lDescriptor&&lDescriptor->mpPolarity==ParameterPolarity::Reversed)wire=100-wire;
+        if(mController.sendChannelCommand(this,IoHomeCommand::Execute,wire)) {
+            mOneWayEstimate.queued(mController.lastEnqueuedGeneration(),parameter,target);
+#ifdef OWS_KocCommanded
+            if(knx.configured())knx.getGroupObject(OWS_KoCalcNumber(OWS_KocCommanded)).value(uint8_t((ParamIOHC_cInvertDir?100-target:target)+0.5f),DPT_Scaling);
+#endif
+        }
+        return;
+    }
     logDebugP("Send position %.1f%%", iPercent);
     const float lTargetPosition = clampPercent(iPercent);
     const float lWirePercent = lDescriptor &&
@@ -1567,6 +1583,11 @@ void IoHomecontrolChannel::sendStop()
         return;
     if (const IoHomeProfileDescriptor *lDescriptor = getEffectiveProfileDescriptor())
         if (lDescriptor->capabilityFlags & IoHomeCapabilityBinaryOnly) return;
+    if(oneWayEstimateEnabled()) {
+        if(mController.sendChannelCommand(this,IoHomeCommand::Execute,0xD2))
+            mOneWayEstimate.queued(mController.lastEnqueuedGeneration(),0xD2,mOneWayEstimate.position);
+        return;
+    }
     logDebugP("Send STOP");
     const bool lQueued = mIs1W
                              ? mController.sendChannelCommand(this, IoHomeCommand::Execute, 0xD2)
@@ -1593,6 +1614,7 @@ void IoHomecontrolChannel::sendFavorite()
         return;
     if (const IoHomeProfileDescriptor *lDescriptor = getEffectiveProfileDescriptor())
         if (lDescriptor->capabilityFlags & IoHomeCapabilityBinaryOnly) return;
+    if(oneWayEstimateEnabled())mOneWayEstimate.invalidate();
     logDebugP("Send FAVORITE");
     const bool lQueued = mIs1W
                              ? mController.sendChannelCommand(this, IoHomeCommand::Execute, 0xD8)
@@ -2039,8 +2061,12 @@ void IoHomecontrolChannel::restoreStopTravelSnapshot()
 }
 
 void IoHomecontrolChannel::onCommandExchangeResult(IoHomeCommand iCommand, uint8_t iParam,
-                                                    IoHomeCommandExchangeResult iResult)
+                                                    IoHomeCommandExchangeResult iResult,uint32_t generation)
 {
+    if(oneWayEstimateEnabled()&&iCommand==IoHomeCommand::Execute) {
+        mOneWayEstimate.report(generation,iResult==IoHomeCommandExchangeResult::Completed,millis(),isDimmableLight());
+        return;
+    }
     if (iResult == IoHomeCommandExchangeResult::IdentityCollision) clearStatusPollTracking();
     if (iCommand == IoHomeCommand::Execute &&
         (iResult == IoHomeCommandExchangeResult::Completed ||
@@ -3196,5 +3222,48 @@ void IoHomecontrolChannel::updateAutomationLock() {
     if(!mAutomationPublished||locked!=mAutomationValue)
         knx.getGroupObject(AUT_KoCalcNumber(AUT_KocLocked)).value(locked,Dpt(1,2));
     mAutomationPublished=true;mAutomationValue=locked;mAutomationValid=true;
+#endif
+}
+
+bool IoHomecontrolChannel::oneWayEstimateEnabled() {
+#ifdef ParamIOHC_cOneWayStateMode
+    const uint8_t mode=ParamIOHC_cOneWayStateMode;
+    auto *owner=mController.oneWayProfileForChannel(this);
+    if(owner&&(mEstimateOwner!=owner->getOneWayControllerNodeId()||std::memcmp(mEstimateOwnerKey,owner->getOneWayControllerKey(),16))) {
+        mOneWayEstimate.invalidate();mEstimateOwner=owner->getOneWayControllerNodeId();std::memcpy(mEstimateOwnerKey,owner->getOneWayControllerKey(),16);
+    }
+    const bool active=mIs1W&&mode>0&&mode<=2&&allowsActuatorControls()&&
+        (isDimmableLight()||!isBinaryDeviceType());
+    const uint32_t open=uint32_t(configuredOpeningTimeSeconds()*1000),close=uint32_t(configuredClosingTimeSeconds()*1000);
+    mOneWayEstimate.configure(active?static_cast<IoHomeOneWayEstimate::Way>(mode):IoHomeOneWayEstimate::Way::Disabled,
+        isDimmableLight()?open:close,isDimmableLight()?close:open);
+    return active&&mOneWayEstimate.enabled();
+#else
+    return false;
+#endif
+}
+void IoHomecontrolChannel::updateOneWayEstimate() {
+    if(!isOperational()||!ParamIOHC_cActive||ParamIOHC_cSuspend)mOneWayEstimate.invalidate();
+    const uint32_t now=millis();mOneWayEstimate.tick(now);
+    if(mOneWayEstimate.stopDue(now)) {
+        if(mController.sendChannelCommand(this,IoHomeCommand::Execute,0xD2))
+            mOneWayEstimate.queued(mController.lastEnqueuedGeneration(),0xD2,mOneWayEstimate.position);
+        else mOneWayEstimate.invalidate();
+    }
+#ifdef OWS_KocValid
+    const bool valid=mOneWayEstimate.known;
+    if(!mOneWayValidPublished||valid!=mOneWayLastValid) {
+        knx.getGroupObject(OWS_KoCalcNumber(OWS_KocValid)).value(valid,Dpt(1,2));mOneWayValidPublished=true;mOneWayLastValid=valid;
+    }
+    if(!valid){mOneWayEstimatePublished=false;return;}
+    mCurrentPosition=mOneWayEstimate.position;
+    float position=mCurrentPosition;if(ParamIOHC_cInvertDir)position=100-position;
+    const uint8_t percent=uint8_t(std::lround(position));
+    if(!mOneWayEstimatePublished||percent!=mOneWayLastPercent) {
+        knx.getGroupObject(OWS_KoCalcNumber(OWS_KocEstimated)).value(percent,DPT_Scaling);
+        getKo(IOHC_KoCHPositionFeedback).value(percent,DPT_Scaling);
+        publishBinaryStatus();
+        mOneWayLastPercent=percent;mOneWayEstimatePublished=true;
+    }
 #endif
 }

@@ -21,6 +21,11 @@
         <ApplicationProgram Id="%AID%" ApplicationNumber="40" ApplicationVersion="6" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="WP-IoHomecontrol" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="4.0">
           <Static>
             <ParameterTypes>
+              <ParameterType Id="%AID%_PT-IOHCOneWayStateMode" Name="IOHCOneWayStateMode"><TypeRestriction Base="Value" SizeInBit="2">
+                <Enumeration Text="Bisheriges Verhalten" Value="0" Id="%ENID%"/>
+                <Enumeration Text="Geschätzt mit zeitgesteuertem STOP (Endfahrt zum Initialisieren)" Value="1" Id="%ENID%"/>
+                <Enumeration Text="Geschätzt mit Positionsframe (nur qualifiziertes Gerät)" Value="2" Id="%ENID%"/>
+              </TypeRestriction></ParameterType>
               <!-- Number of channels -->
               <ParameterType Id="%AID%_PT-IOHCNumChannels" Name="IOHCNumChannels">
                 <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="%N%" />

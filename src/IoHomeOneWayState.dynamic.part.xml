@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer"><Dynamic><choose ParamRefId="%AID%_UP-%TT%%PRODUCT_CC%142_R-%TT%%PRODUCT_CC%14201"><when test="1 2"><op:include href="IoHomeOneWayState.ui.xml" xpath="//Dynamic/*" prefix="OWS" IsInner="true"/></when></choose></Dynamic></KNX>

@@ -1277,6 +1277,7 @@ public:
   IoHomeOneWayMode linkedOneWayMode(uint8_t channel) const;
   bool resyncOneWayCounter(uint8_t channel,uint32_t expectedNode,uint16_t lastUsed,bool confirmed);
 
+  uint32_t lastEnqueuedGeneration()const{return mNextObservationGeneration;}
   // Set system key (16 bytes AES-128)
   void setSystemKey(const uint8_t *iKey);
   const uint8_t *getSystemKey() const;

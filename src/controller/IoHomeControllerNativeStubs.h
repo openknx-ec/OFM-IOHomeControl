@@ -550,8 +550,9 @@ public:
       mDirectPollFailureCount++;
   }
   void onCommandExchangeResult(IoHomeCommand iCommand, uint8_t iParam,
-                               IoHomeCommandExchangeResult iResult)
+                               IoHomeCommandExchangeResult iResult,uint32_t generation=0)
   {
+    (void)generation;
     mHasCommandExchangeResult = true;
     mLastCommandExchangeCommand = iCommand;
     mLastCommandExchangeParam = iParam;
@@ -592,6 +593,8 @@ public:
         static_cast<int32_t>(mLast2WMovingEvidenceMs - iExchangeStartMs) <= 0)
       mHas2WMovingEvidence = false;
   }
+  void onOtherOneWayCommand() {}
+  void onLinkedOneWayPress() {}
   bool confirmsExecute() const { return mConfirmsExecute; }
   TwoWayWakeBelief twoWayWakeBeliefAt(uint32_t iNowMs, bool iStopCommand = false) const
   {

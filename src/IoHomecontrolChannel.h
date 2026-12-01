@@ -1,3 +1,4 @@
+#include "protocol/IoHomeOneWayEstimate.h"
 #include "protocol/IoHomeAdelis.h"
 #include "protocol/IoHomeForeignActivity.h"
 #include "protocol/IoHomeProductRuntime.h"
@@ -85,8 +86,17 @@ public:
   void invalidateHeatingFeedback();
   void onHeatingValue(uint16_t reg,const IoHomeHeating::Value &value);
   void onPositionFeedback(float iPositionPercent);
+  void updateOneWayEstimate();
+  bool oneWayEstimateEnabled();
+  void onOtherOneWayCommand(){mOneWayEstimate.otherCommand();}
+  void onLinkedOneWayPress(){mOneWayEstimate.invalidate();}
+  IoHomeOneWayEstimate mOneWayEstimate{};
+  uint32_t mEstimateOwner=0;
+  uint8_t mEstimateOwnerKey[16]{};
+  bool mOneWayEstimatePublished=false,mOneWayValidPublished=false,mOneWayLastValid=false;
+  uint8_t mOneWayLastPercent=255;
   uint32_t productContextRevision() const {return mProductContextRevision;}
-  void invalidateProductContext() {mWindowMainOnly=false;clearStatusPollTracking();invalidateHeatingFeedback();mOptimisticPosition={};invalidateBattery();clearLastDeviceEvent();mProfileReceivedMask=0;mRequestedSpeedIndex=0;mProductRuntime.invalidate();mPhysicalBounds.invalidate();mProductContextRevision=mProductContextRevision==0xFFFFFFFF?0:mProductContextRevision?mProductContextRevision+1:0;}
+  void invalidateProductContext() {mOneWayEstimate.invalidate();mWindowMainOnly=false;clearStatusPollTracking();invalidateHeatingFeedback();mOptimisticPosition={};invalidateBattery();clearLastDeviceEvent();mProfileReceivedMask=0;mRequestedSpeedIndex=0;mProductRuntime.invalidate();mPhysicalBounds.invalidate();mProductContextRevision=mProductContextRevision==0xFFFFFFFF?0:mProductContextRevision?mProductContextRevision+1:0;}
   IoHomePhysicalBounds &physicalBounds(){return mPhysicalBounds;}
   const IoHomePhysicalBounds &physicalBounds()const{return mPhysicalBounds;}
   IoHomeProductRuntime &productRuntime() {return mProductRuntime;}
@@ -174,7 +184,7 @@ public:
   void onStatusPollDeferred(uint32_t iDelayMs, bool iRfDenied);
   uint32_t statusPollEpoch() const { return mPollTrackingDeadlineMs; }
   void onCommandExchangeResult(IoHomeCommand iCommand, uint8_t iParam,
-                               IoHomeCommandExchangeResult iResult);
+                               IoHomeCommandExchangeResult iResult,uint32_t generation=0);
   void observe2WMovingStatus(bool iIsMoving);
   uint32_t twoWayMovingEvidenceGeneration() const { return m2WMovingEvidenceGeneration; }
   void onUnanswered2WWake(uint32_t iExchangeStartMs, uint32_t iGeneration);

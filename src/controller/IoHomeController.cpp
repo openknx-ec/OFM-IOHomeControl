@@ -5332,7 +5332,15 @@ void IoHomeController::notifyCommandExchangeResult(const IoHomeQueueEntry &iEntr
          iResult == IoHomeCommandExchangeResult::SessionExhausted))
         lChannel->onUnanswered2WWake(mExchangeStartMs, iEntry.twoWayPreamblePlan.movingEvidenceGeneration);
     if (lChannel&&!iEntry.statusMpFpProbe&&!iEntry.registerReadToken)
-        lChannel->onCommandExchangeResult(iEntry.command, iEntry.param, iResult);
+        lChannel->onCommandExchangeResult(iEntry.command, iEntry.param, iResult,iEntry.observationGeneration);
+    if(lChannel&&lChannel->is1W()&&iEntry.command==IoHomeCommand::Execute&&iResult==IoHomeCommandExchangeResult::Completed&&mModule) {
+        auto *owner=oneWayProfileForChannel(lChannel);
+        for(uint8_t i=0;i<IOHC_ChannelCount;++i)if(auto *other=mModule->getChannel(i))
+            if(other!=lChannel&&other->is1W()&&oneWayProfileForChannel(other)==owner)other->onOtherOneWayCommand();
+        if(owner)if(const auto *remote=mModule->remoteMap().findRemote(owner->getOneWayControllerNodeId()))
+            for(uint8_t i=0;i<remote->linkCount;++i)if(auto *peer=channelForNode(remote->linkedDevices[i]))
+                if(!peer->is1W()&&peer->isPaired())peer->scheduleStatusPoll(2000,true);
+    }
 }
 
 void IoHomeController::recordExchangeFailure(const IoHomeQueueEntry &iEntry,
@@ -13382,6 +13390,17 @@ void IoHomeController::dispatchRxFrame()
         return;
     }
 
+    if(lRemote&&(mRxFrame.ctrlByte0&IOHC_CTRL0_MODE_1W)&&mRxFrame.hasHmac&&mRxFrame.commandId==IoHomeCommand::Execute&&
+       mRxFrame.dataLen>=8&&mRxFrame.dataLen<=10&&!mPassiveMode) {
+        const uint8_t count=mRxFrame.dataLen-2;uint8_t transcript[11]={uint8_t(IoHomeCommand::Execute)};
+        std::memcpy(transcript+1,mRxFrame.data,count);const uint16_t sequence=uint16_t(mRxFrame.data[count])<<8|mRxFrame.data[count+1];
+        bool key=false;for(auto b:lRemote->key)key|=b!=0;
+        if(key&&sequence>lRemote->sequenceNum&&IoHomeCrypto::verifyHmac1W(transcript,count+1,sequence,mRxFrame.hmac,lRemote->key)) {
+            mModule->remoteMap().findRemote(lSrcNode)->sequenceNum=sequence;
+            for(uint8_t link=0;link<lRemote->linkCount;++link)if(auto *ch=channelForNode(lRemote->linkedDevices[link]))
+                if(ch->is1W())ch->onLinkedOneWayPress();
+        }
+    }
     const auto kind=ioHomeForeignKind(mRxFrame);
     auto count=[](uint32_t &value){if(value!=UINT32_MAX)++value;};
     if (foreignSource && lDestNode!=mOwnNodeId) {
