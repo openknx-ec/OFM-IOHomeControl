@@ -10,7 +10,15 @@ enum class Model:uint8_t {Raw,Calypso,AdelisClassic,HeaterWithLight,AdelisMixed,
 enum class Result:uint8_t {Idle,Queued,Value,Empty,Unconfirmed,NoReply,Rejected,Cancelled,IdentityChanged,Failed};
 struct Sample {uint16_t reg=0;Result result=Result::Idle;uint8_t length=0,data[19]{};uint32_t receivedMs=0;};
 enum class Action:uint8_t {Read,AdelisWrite,DhwMode,DhwTarget};
-struct State {Action action=Action::Read;uint8_t writeIndex=0xFF,desired=0,modelSelection=0;uint16_t targetRaw=0;bool readbackVerified=false,targetReadbackDiffers=false;IoHomeDhwCodec::State dhw;bool active=false;uint8_t channel=0xFF,count=0,completed=0;Model model=Model::Raw;uint32_t token=0;Sample samples[16]{};};
+struct State {bool crossRead=false;Action action=Action::Read;uint8_t writeIndex=0xFF,desired=0,modelSelection=0;uint16_t targetRaw=0;bool readbackVerified=false,targetReadbackDiffers=false;IoHomeDhwCodec::State dhw;bool active=false;uint8_t channel=0xFF,count=0,completed=0;Model model=Model::Raw;uint32_t token=0;Sample samples[16]{};};
+enum class CrossReadResult:uint8_t {Insufficient,StableDistinct,PossiblePreviousValueEcho,UnstableBaseline};
+inline CrossReadResult crossReadResult(const State &job) {
+    if(!job.crossRead||job.completed!=3||job.samples[0].reg!=job.samples[2].reg||job.samples[0].reg==job.samples[1].reg)return CrossReadResult::Insufficient;
+    const auto &a=job.samples[0],&b=job.samples[1],&again=job.samples[2];
+    if(a.length>sizeof(a.data)||b.length>sizeof(b.data)||again.length>sizeof(again.data)||a.result!=Result::Value||b.result!=Result::Value||again.result!=Result::Value)return CrossReadResult::Insufficient;
+    if(a.length!=again.length||std::memcmp(a.data,again.data,a.length))return CrossReadResult::UnstableBaseline;
+    return a.length==b.length&&!std::memcmp(a.data,b.data,a.length)?CrossReadResult::PossiblePreviousValueEcho:CrossReadResult::StableDistinct;
+}
 inline bool build(uint8_t family,uint8_t index,uint8_t data[4]) {
     if(family>1||!data)return false;
     data[0]=0x0C;data[1]=0x60;data[2]=family;data[3]=index;return true;

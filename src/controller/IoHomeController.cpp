@@ -2030,6 +2030,7 @@ bool IoHomeController::sendBackgroundCommand(uint32_t iDestNodeId, const uint8_t
 bool IoHomeController::sendStatusPoll(IoHomecontrolChannel *channel, bool tracked,
                                      uint16_t mask, uint8_t value, uint8_t attempts, uint8_t reason)
 {
+    if(channel&&IoHomePilotWire::identity(channel->getProtocolIdentity()))return false;
     if(reason==0xFF)reason=tracked?1:0;
     if(reason!=3&&backgroundPollPauseRemaining())return false;
     if (!channel || !channel->isPaired() || channel->is1W() || channelIndexFor(channel)>=IOHC_ChannelCount)
@@ -2440,6 +2441,12 @@ bool IoHomeController::startAtlanticRegisterRead(IoHomecontrolChannel *channel,u
     mRegisterReadStarted=now;mRegisterReadNext=now;mRegisterReadPending=false;mRegisterReadLastStart=now;mRegisterReadCooldown=true;
     return true;
 }
+bool IoHomeController::startAtlanticCrossRead(IoHomecontrolChannel *channel,uint16_t a,uint16_t b) {
+    if(a==b||(a>>8)!=(b>>8)||(a>>8)>1||(a&255)>253)return false;
+    if(!startAtlanticRegisterRead(channel,a>>8,a&255,3,IoHomeAtlanticRead::Model::Raw))return false;
+    mRegisterRead->crossRead=true;mRegisterRead->samples[0].reg=a;mRegisterRead->samples[1].reg=b;mRegisterRead->samples[2].reg=a;
+    return true;
+}
 bool IoHomeController::atlanticRegisterContextMatches(const IoHomeQueueEntry &e) const
 {
     return e.registerReadToken&&registerReadActive()&&e.registerReadToken==mRegisterRead->token&&mRegisterReadGateway==mOwnNodeId&&
@@ -2590,6 +2597,8 @@ void IoHomeController::printAtlanticRegisterRead() const
         uint8_t(mModule->getChannel(mRegisterRead->channel)->selectedHeatingModel())!=mRegisterRead->modelSelection)) {
         logInfoP("Atlantic read identity changed; values withheld");return;
     }
+    if(mRegisterRead->crossRead)logInfoP("Atlantic A/B/A diagnostic=%u (0 insufficient, 1 stable distinct, 2 possible previous-value echo, 3 unstable baseline); equality alone is not proof of unsupported registers; no capability or KNX publication",
+        unsigned(IoHomeAtlanticRead::crossReadResult(*mRegisterRead)));
     logInfoP("Atlantic action=%u readback_verified=%u dhw_target_valid=%u requested_raw=%u reported_raw=%u reported_target_differs=%u physical_effect=unknown",unsigned(mRegisterRead->action),mRegisterRead->readbackVerified,mRegisterRead->dhw.visibleTarget(),mRegisterRead->targetRaw,mRegisterRead->dhw.targetRaw,mRegisterRead->targetReadbackDiffers);
     if(mRegisterRead->model==IoHomeAtlanticRead::Model::AdelisMixed&&
        (uint32_t(millis()-mRegisterReadStarted)>=120000U||mRegisterRead->completed!=2||
@@ -3907,6 +3916,9 @@ static bool repeatSafeExecute(const IoHomeQueueEntry &entry)
 
 bool IoHomeController::queuePush(const IoHomeQueueEntry &iEntry)
 {
+    if(const auto *channel=channelForNode(iEntry.destNodeId))
+        if(iEntry.background&&IoHomePilotWire::suppressAutomaticRead(channel->getProtocolIdentity(),iEntry.command,iEntry.param))return false;
+
     if(const auto *channel=channelForNode(iEntry.destNodeId))
         if(IoHomePilotWire::identity(channel->getProtocolIdentity())&&
            (iEntry.command==IoHomeCommand::Execute||iEntry.command==IoHomeCommand::WritePrivate))return false;
@@ -11792,6 +11804,9 @@ void IoHomeController::recordGeneralInfo3Failure(
 
 void IoHomeController::processPairSendEnrichment()
 {
+    if(IoHomePilotWire::suppressAutomaticRead(mPairProtocolIdentity,pairEnrichmentRequest(),0))
+        mPairEnrichmentStep=PairEnrichmentStep::Complete;
+
     if (mPairEnrichmentStep == PairEnrichmentStep::Complete)
     {
         mState = ControllerState::PairSendSetConfig1;

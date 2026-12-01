@@ -25707,3 +25707,34 @@ TEST(controller_automatic_challenge_without_close_never_clears_lock) {
     for(unsigned i=0;i<1000;++i){ioHomeTestAdvanceMillis(50);c.loop();}
     ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Locked);
 }
+
+TEST(controller_pilot_wire_one_hour_has_no_automatic_status_or_metadata_wakes) {
+    const uint8_t key[16]={1};IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;
+    initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+    IoHomeProtocolIdentity id;id.valid=true;id.ioAddress=0x654321;id.nodeClass=IoHomeNodeClass::Actuator;
+    id.manufacturerId=0x0C;id.profile=0x34;id.subProfile=0;id.powerSaveMode=IoHomePowerMode::LowPower;
+    ch.onProtocolIdentity(0x654321,id);
+    for(unsigned second=0;second<3600;++second) {
+        ASSERT_TRUE(!c.sendStatusPoll(&ch,false));
+        ASSERT_TRUE(!c.sendBackgroundCommand(ch.getNodeId(),key,IoHomeCommand::Private,3));
+        ASSERT_TRUE(!c.sendBackgroundCommand(ch.getNodeId(),key,IoHomeCommand::GetName,0));
+        ioHomeTestAdvanceMillis(1000);c.loop();
+    }
+    ASSERT_EQ(c.radio().testTransmitCount(),0U);
+    ASSERT_TRUE(c.sendCommand(ch.getNodeId(),key,IoHomeCommand::GetName,0));
+    IoHomeFrame tx;ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));ASSERT_EQ(tx.commandId,IoHomeCommand::GetName);
+    id.powerSaveMode=IoHomePowerMode::AlwaysAlive;
+    ASSERT_TRUE(!IoHomePilotWire::suppressAutomaticRead(id,IoHomeCommand::GetName,0));
+    id.subProfile=1;ASSERT_TRUE(!IoHomePilotWire::suppressAutomaticRead(id,IoHomeCommand::Private,3));
+}
+
+TEST(protocol_register_cross_read_reports_possible_echo_without_rejecting_equal_values) {
+    using namespace IoHomeAtlanticRead;State job;job.crossRead=true;job.count=job.completed=3;
+    for(unsigned i=0;i<3;++i){auto &s=job.samples[i];s.reg=i==1?0x110:0x10F;s.result=Result::Value;s.length=8;std::memset(s.data,0x33,8);}
+    ASSERT_EQ(crossReadResult(job),CrossReadResult::PossiblePreviousValueEcho);
+    ASSERT_TRUE(!decode(Model::Raw,job.samples[1]).known); // matching header never grants a capability
+    job.samples[1].data[0]=0x55;ASSERT_EQ(crossReadResult(job),CrossReadResult::StableDistinct);
+    job.samples[2].data[0]=0x77;ASSERT_EQ(crossReadResult(job),CrossReadResult::UnstableBaseline);
+    job.samples[1].result=Result::NoReply;ASSERT_EQ(crossReadResult(job),CrossReadResult::Insufficient);
+    job.completed=2;ASSERT_EQ(crossReadResult(job),CrossReadResult::Insufficient);
+}

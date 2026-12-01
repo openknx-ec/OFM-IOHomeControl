@@ -667,6 +667,7 @@ public:
   void testSeedAgiliaName(IoHomecontrolChannel *channel);
 #endif
   bool startAtlanticRegisterRead(IoHomecontrolChannel *channel,uint8_t family,uint8_t first,uint8_t count=1,IoHomeAtlanticRead::Model model=IoHomeAtlanticRead::Model::Raw);
+  bool startAtlanticCrossRead(IoHomecontrolChannel *channel,uint16_t a,uint16_t b);
   bool cancelAtlanticRegisterRead(uint32_t token);
   const IoHomeAtlanticRead::State &atlanticRegisterRead() const {
     static constexpr IoHomeAtlanticRead::State empty{};

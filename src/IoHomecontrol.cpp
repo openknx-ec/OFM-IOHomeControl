@@ -5512,6 +5512,12 @@ bool IoHomecontrol::processCommand(const std::string iCmd, bool iDebugKo)
         logInfoP("1W counter resync: %s; forward-only local administration, no RF TX or enrollment, peer acceptance unknown",
             valid&&mController.resyncOneWayCounter(channel-1,node,counter,true)?"durably reserved":"rejected");return true;
     }
+    if(lSub.rfind("registercross ",0)==0) {
+        unsigned channel=0,a=0,b=0;char extra=0;
+        const bool valid=sscanf(lSub.c_str(),"registercross %u %x %x %c",&channel,&a,&b,&extra)==3&&channel>=1&&channel<=mNumChannels&&a<=0x1FF&&b<=0x1FF;
+        logInfoP("A/B/A read diagnostic started=%u (explicit raw reads, no capability inference)",
+            valid&&mController.startAtlanticCrossRead(mChannels[channel-1],a,b));return true;
+    }
     if(lSub.rfind("automatic position ",0)==0) {
         unsigned channel=0,percent=0;char extra=0;
         const bool valid=sscanf(lSub.c_str(),"automatic position %u %u %c",&channel,&percent,&extra)==2&&channel>=1&&channel<=mNumChannels&&percent<=100;
