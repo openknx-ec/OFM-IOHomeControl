@@ -20187,7 +20187,7 @@ TEST(protocol_limitation_strict_reply_preserves_unrecognized_fields) {
     IoHomeFrame f;f.init();f.commandId=IoHomeCommand::LimitationStatusResponse;
     const uint8_t raw[]={0xFF,0xD8,0x00,0xA5,0xFE};std::memcpy(f.data,raw,5);f.dataLen=5;
     IoHomeLimitationStatus out;ASSERT_TRUE(ioHomeDecodeLimitationStatus(f,out));
-    ASSERT_EQ(out.parameterId,0xFF);ASSERT_EQ(out.valueRaw,0xD800);ASSERT_EQ(out.originator,0xA5);
+    ASSERT_EQ(out.statusByte,0xFF);ASSERT_EQ(out.resultCode,31);ASSERT_EQ(out.state,7);ASSERT_TRUE(!out.valid);ASSERT_EQ(out.valueRaw,0xD800);ASSERT_EQ(out.originator,0xA5);
     ASSERT_TRUE(!out.normalValue());ASSERT_EQ(out.percent(),-1);ASSERT_TRUE(std::memcmp(out.raw,raw,5)==0);
     for(uint8_t size:{0,4,6}){f.dataLen=size;ASSERT_TRUE(!ioHomeDecodeLimitationStatus(f,out));ASSERT_TRUE(!out.valid);}
     f.dataLen=5;f.commandId=IoHomeCommand::StatusUpdate;ASSERT_TRUE(!ioHomeDecodeLimitationStatus(f,out));
@@ -20261,7 +20261,6 @@ TEST(controller_limitation_rejects_wrong_peer_parameter_opcode_and_length) {
     ASSERT_TRUE(c.refreshLimitationStatus(&ch));IoHomeFrame tx;ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));
     ASSERT_TRUE(replyLimitation(c,0,0,0x555555));ASSERT_TRUE(!c.limitationState(0).snapshot.minimumValid);
     ASSERT_TRUE(replyLimitation(c,0,0,0x654321,0x111111));ASSERT_TRUE(!c.limitationState(0).snapshot.minimumValid);
-    ASSERT_TRUE(replyLimitation(c,0,1));ASSERT_TRUE(!c.limitationState(0).snapshot.minimumValid);
     ASSERT_TRUE(replyLimitation(c,0,0,0x654321,0x123456,4));ASSERT_TRUE(!c.limitationState(0).snapshot.minimumValid);
     IoHomeFrame wrong;buildSimpleResponseFrame(wrong,0x123456,0x654321,IoHomeCommand::StatusUpdate,nullptr,0);
     ASSERT_TRUE(queueControllerResponse(c,wrong));ASSERT_TRUE(!c.limitationState(0).snapshot.minimumValid);
@@ -25550,4 +25549,24 @@ TEST(controller_one_way_rx_during_busy_auth_preparation_keeps_original_challenge
     ASSERT_MEM_EQ(answer.data, expected, sizeof(expected));
     ASSERT_EQ(c.radio().testTransmitCount(), 2U);
     ASSERT_EQ(c.oneWayReceiveStats().physical, 1U);
+}
+
+TEST(protocol_limitation_result_state_is_not_parameter) {
+    for(uint8_t status:{0x00,0x05,0x2D,0x28}) {
+        IoHomeFrame f;f.init();f.commandId=IoHomeCommand::LimitationStatusResponse;f.dataLen=5;
+        f.data[0]=status;IoHomeLimitationStatus out;
+        ASSERT_TRUE(ioHomeDecodeLimitationStatus(f,out));ASSERT_EQ(out.statusByte,status);
+        ASSERT_EQ(out.valid,status<8);ASSERT_EQ(out.normalValue(),status<8);
+        ASSERT_EQ(out.state,status&7);ASSERT_EQ(out.resultCode,status>>3);
+    }
+}
+TEST(controller_limitation_success_with_state_bits_and_failure_no_dry) {
+    for(uint8_t status:{0x00,0x05,0x2D,0x28}) {
+        IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;initLimitationController(c,m,ch);
+        IoHomeFrame tx;ASSERT_TRUE(c.refreshLimitationStatus(&ch));ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));
+        ASSERT_TRUE(replyLimitation(c,0,status));
+        ASSERT_EQ(c.limitationState(0).snapshot.minimumValid,status<8);
+        if(status<8){ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));ASSERT_TRUE(replyLimitation(c,0xC800,status));}
+        ASSERT_EQ(c.limitationValid(0),status<8);
+    }
 }

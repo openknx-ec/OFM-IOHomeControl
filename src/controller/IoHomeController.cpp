@@ -9737,7 +9737,7 @@ void IoHomeController::processResponse()
         }
         // No authentication requirement inferred from an unrelated service.
         if(mRxFrame.commandId!=IoHomeCommand::ErrorResponse) {
-            if(!ioHomeDecodeLimitationStatus(mRxFrame,sample)||sample.parameterId!=0) {
+            if(!ioHomeDecodeLimitationStatus(mRxFrame,sample)) {
                 mState=ControllerState::WaitResponse;return;
             }
             auto &state=mLimitations[c];

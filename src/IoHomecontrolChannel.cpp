@@ -2824,9 +2824,9 @@ void IoHomecontrolChannel::printLimitationStatus() {
         (unsigned long)v.revision,(unsigned long)productContextRevision(),(unsigned long)v.refreshToken,s.active?"yes":"no",s.resultValid?"known":"none",unsigned(s.result));
     for(uint8_t i=0;i<2;++i) {
         const auto &sample=i?v.maximum:v.minimum;const uint32_t at=i?v.maximumTimestampMs:v.minimumTimestampMs;
-        if(!sample.valid){logInfoP("  %s: no sample",i?"max":"min");continue;}
-        logInfoP("  %s: param=%02X raw=%04X percent=%.2f (-1=not-percent) originator=%02X(%s) time=%02X age=%lums bytes=%02X %02X %02X %02X %02X",
-            i?"max":"min",sample.parameterId,sample.valueRaw,sample.percent(),sample.originator,ioHomeOriginatorName(sample.originator),
+        if(!at&&!sample.valid){logInfoP("  %s: no sample",i?"max":"min");continue;}
+        logInfoP("  %s: status=%02X code=%u state=%u valid=%u raw=%04X percent=%.2f (-1=not-percent) originator=%02X(%s) time=%02X age=%lums bytes=%02X %02X %02X %02X %02X",
+            i?"max":"min",sample.statusByte,sample.resultCode,sample.state,unsigned(sample.valid),sample.valueRaw,sample.percent(),sample.originator,ioHomeOriginatorName(sample.originator),
             sample.timeRaw,(unsigned long)(millis()-at),sample.raw[0],sample.raw[1],sample.raw[2],sample.raw[3],sample.raw[4]);
         const auto timer=ioHomeDecodeLimitationTimer(sample.timeRaw);
         logInfoP("    timer provisional KLF/API-derived: kind=%u seconds=%u; not used for automation",unsigned(timer.kind),timer.seconds);

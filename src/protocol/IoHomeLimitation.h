@@ -19,14 +19,17 @@ inline bool ioHomeBuildLimitationStatusRequest(IoHomeFrame &frame,uint32_t own,u
     return true;
 }
 struct IoHomeLimitationStatus {
-    bool valid=false;uint8_t parameterId=0;uint16_t valueRaw=0;uint8_t originator=0,timeRaw=0;
+    bool valid=false;uint8_t parameterId=0,statusByte=0,resultCode=0,state=0;uint16_t valueRaw=0;uint8_t originator=0,timeRaw=0;
     uint8_t raw[5]{};
     bool normalValue() const {return valid&&valueRaw<=IOHC_LIMITATION_UNRESTRICTED_MAX;}
     float percent() const {return normalValue()?float(valueRaw)*100/IOHC_LIMITATION_UNRESTRICTED_MAX:-1;}
 };
 inline bool ioHomeDecodeLimitationStatus(const IoHomeFrame &frame,IoHomeLimitationStatus &out) {
     out={};if(frame.commandId!=IoHomeCommand::LimitationStatusResponse||frame.dataLen!=5)return false;
-    out.valid=true;out.parameterId=frame.data[0];out.valueRaw=uint16_t(frame.data[1])<<8|frame.data[2];
+    out.statusByte=frame.data[0];const auto result=ioHomeDecodeErrorResponse(out.statusByte);
+    out.resultCode=result.code;out.state=result.state;out.valid=result.code==0;
+    // Parameter belongs to the correlated request, never byte 0 of the reply.
+    out.parameterId=0;out.valueRaw=uint16_t(frame.data[1])<<8|frame.data[2];
     out.originator=frame.data[3];out.timeRaw=frame.data[4];std::memcpy(out.raw,frame.data,5);return true;
 }
 inline const char *ioHomeOriginatorName(uint8_t v) {
