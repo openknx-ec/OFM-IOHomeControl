@@ -25893,3 +25893,26 @@ TEST(controller_oneway_prog_permission_expires_is_identity_bound_and_single_use)
     ASSERT_TRUE(c.confirmOneWayProgWindow(0,true));ch.setOneWayControllerManufacturer(uint8_t(IoHomeManufacturer::Somfy));
     ch.setConfigured1WEnrollmentMac(true);ASSERT_TRUE(!c.startPairing1W(0,0x654321,Pairing1WMode::AddOnly));
 }
+
+TEST(controller_pairing_opening_uses_cca_and_continuation_keeps_session_frequency) {
+    for(bool missingRssi:{false,true}) {
+        IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1},nonce[6]={1,2,3,4,5,6};
+        initPaired2WControllerForTest(c,m,ch,0x123456,0,key);c.setSystemKey(key);
+        c.hostRadioPolicy().configure(IoHomeRadioPolicy::Tx::Strict,0);
+        IoHomeProtocolIdentity id;id.valid=true;id.ioAddress=0x654321;id.profile=2;id.nodeClass=IoHomeNodeClass::Actuator;id.powerSaveMode=IoHomePowerMode::AlwaysAlive;
+        c.radio().testInjectRxDiagnostics(false,false,false,0,0,-20);c.radio().mTestRssiValid=!missingRssi;
+        ASSERT_TRUE(c.startDirectedPairing(0,id,true));for(unsigned i=0;i<100;++i){c.loop();ioHomeTestAdvanceMillis(5);}
+        ASSERT_EQ(c.radio().testTransmitCount(),0U);ASSERT_TRUE(!c.collisionFirst().valid);
+        c.cancelPairing();c.loop();
+        c.radio().mTestRssiValid=true;c.radio().testInjectRxDiagnostics(false,false,false,0,0,-120);
+        ASSERT_TRUE(c.startDirectedPairing(0,id,true));
+        for(unsigned i=0;i<100&&c.radio().testTransmitCount()==0;++i){c.loop();ioHomeTestAdvanceMillis(10);}
+        IoHomeFrame tx;ASSERT_TRUE(lastTransmittedFrameForTest(c,tx));ASSERT_EQ(tx.commandId,IoHomeCommand::KeyInitTransfer);
+        ASSERT_EQ(c.radio().testTransmitFrequencies().back(),IOHC_FREQ_2);
+        c.radio().testInjectRxDiagnostics(false,false,false,0,0,-20);
+        IoHomeFrame challenge;buildPairChallengeRequestFrame(challenge,0x123456,0x654321,nonce);
+        ASSERT_TRUE(queueControllerResponse(c,challenge));ASSERT_TRUE(lastTransmittedFrameForTest(c,tx));
+        ASSERT_EQ(tx.commandId,IoHomeCommand::KeyTransfer);ASSERT_EQ(c.radio().testTransmitFrequencies().back(),IOHC_FREQ_2);
+        c.cancelPairing();ASSERT_TRUE(!ch.isPaired());
+    }
+}
