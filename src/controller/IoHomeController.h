@@ -1,3 +1,4 @@
+#include "../protocol/IoHomeFavorite.h"
 #include "../protocol/IoHomeAutomationLock.h"
 #include "../protocol/IoHomeSensorSubscription.h"
 #include "../protocol/IoHomeForeignActivity.h"
@@ -1263,6 +1264,13 @@ public:
   const IoHomeCollisionEvidence &collisionFirst() const {return mCollisionFirst;}
   bool twoWayIdentityCollision() const { return mIdentityCollisionNode == mOwnNodeId && mOwnNodeId != 0; }
 
+  bool requestFavorite(IoHomecontrolChannel *channel,bool store,uint8_t percent=0);
+  const IoHomeFavorite::State &favoriteState(uint8_t channel)const;
+  bool enqueueFavorite(uint8_t channel,bool store,uint8_t percent);
+  bool favoriteContext(const IoHomeQueueEntry &entry)const;
+  void finishFavorite(const IoHomeQueueEntry &entry,IoHomeCommandExchangeResult result);
+  void serviceFavorites();
+  std::unique_ptr<IoHomeFavorite::State[]> mFavorites;
   bool sendAutomaticPosition(IoHomecontrolChannel *channel,uint8_t percent);
   IoHomeAutomationLock automationLock(uint8_t channel) const;
   struct AutomationEvidence {

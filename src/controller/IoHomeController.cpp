@@ -1534,7 +1534,7 @@ void IoHomeController::init()
 
 void IoHomeController::setModule(IoHomecontrol *iModule)
 {
-    if(mModule!=iModule){clearInboundStatus("module_changed");mOneWayModes.reset();mAutomationLocks.reset();}
+    if(mModule!=iModule){clearInboundStatus("module_changed");mOneWayModes.reset();mAutomationLocks.reset();mFavorites.reset();}
     mModule = iModule;
 }
 
@@ -1542,7 +1542,7 @@ void IoHomeController::setOwnNodeId(uint32_t iNodeId)
 {
     if(iNodeId!=mOwnNodeId){clearInboundStatus("local_identity_changed");invalidateImmediateReply();}
     if(mOwnNodeId!=(iNodeId&0x00FFFFFF)) {
-        mOneWayModes.reset();mAutomationLocks.reset();
+        mOneWayModes.reset();mAutomationLocks.reset();mFavorites.reset();
         mRfAccessPolicy.off();
         if(mKeyExtractArmed)stopKeyExtraction();
         if(mModule)for(uint8_t i=0;i<IOHC_ChannelCount;++i)
@@ -1636,7 +1636,7 @@ void IoHomeController::printVerificationEvidence() const
 
 void IoHomeController::setSystemKey(const uint8_t *iKey)
 {
-    if(std::memcmp(mSystemKey,iKey,16)){mOneWayModes.reset();mAutomationLocks.reset();mRfAccessPolicy.off();if(mKeyExtractArmed)stopKeyExtraction();}
+    if(std::memcmp(mSystemKey,iKey,16)){mOneWayModes.reset();mAutomationLocks.reset();mFavorites.reset();mRfAccessPolicy.off();if(mKeyExtractArmed)stopKeyExtraction();}
     memcpy(mSystemKey, iKey, 16);
 }
 
@@ -3867,6 +3867,54 @@ bool IoHomeController::cancelGetKeyOfNode()
     return true;
 }
 
+const IoHomeFavorite::State &IoHomeController::favoriteState(uint8_t c)const {
+    static const IoHomeFavorite::State empty{};
+    if(c>=16||!mFavorites||!mModule)return empty;
+    const auto &s=mFavorites[c];const auto *ch=mModule->getChannel(c);
+    return ch&&ch->favoriteStoreQualified()&&sampleIdentityMatches(c,s.node,s.key,s.revision)?s:empty;
+}
+bool IoHomeController::favoriteContext(const IoHomeQueueEntry &e)const {
+    if(!IoHomeFavorite::command(e.command))return false;
+    const auto &s=favoriteState(e.sourceChannelIndex);
+    return s.ticket&&s.ticket==e.observationGeneration&&s.node==e.destNodeId&&managementIdentityMatches(e);
+}
+bool IoHomeController::enqueueFavorite(uint8_t c,bool store,uint8_t percent) {
+    auto *ch=mModule->getChannel(c);auto &s=mFavorites[c];IoHomeQueueEntry e{};
+    e.destNodeId=s.node;e.encKey=ch->getEncryptionKey();e.productContextRevision=s.revision;
+    e.sourceChannelIndex=c;e.managementRead=true;std::memcpy(e.managementKey,s.key,16);
+    e.command=store?IoHomeCommand::SetStoredPosition:IoHomeCommand::Private2;e.param=percent;
+    e.twoWayTxFreqIdx=frequencyIndexForHz(kNormal2WTxFreqHz);e.maxAttempts=1;e.active=true;
+    if(!queuePush(e))return false;
+    s.ticket=mNextObservationGeneration;s.status=store?IoHomeFavorite::Status::StoreQueued:IoHomeFavorite::Status::ReadQueued;return true;
+}
+bool IoHomeController::requestFavorite(IoHomecontrolChannel *ch,bool store,uint8_t percent) {
+    const uint8_t c=channelIndexFor(ch);
+    if(!ch||c>=16||percent>100||!mModule||!mModule->managementRequestsAllowed()||!idleForManagedOperation()||!ch->favoriteStoreQualified())return false;
+    if(!mFavorites)mFavorites.reset(new(std::nothrow) IoHomeFavorite::State[16]{});
+    if(!mFavorites)return false;
+    auto &s=mFavorites[c];s={};s.node=ch->getNodeId();s.revision=ch->productContextRevision();s.writing=store;s.requested=uint16_t(percent)*512;std::memcpy(s.key,ch->getEncryptionKey(),16);
+    if(enqueueFavorite(c,store,percent))return true;
+    s.status=IoHomeFavorite::Status::Failed;return false;
+}
+void IoHomeController::finishFavorite(const IoHomeQueueEntry &e,IoHomeCommandExchangeResult result) {
+    if(!favoriteContext(e))return;auto &s=mFavorites[e.sourceChannelIndex];s.valid=false;
+    uint16_t raw=0;
+    if(result!=IoHomeCommandExchangeResult::Completed||!IoHomeFavorite::decode(mRxFrame,raw)) {
+        s.status=result==IoHomeCommandExchangeResult::ExplicitlyRejected?IoHomeFavorite::Status::Rejected:IoHomeFavorite::Status::Failed;return;
+    }
+    if(e.command==IoHomeCommand::SetStoredPosition){s.status=IoHomeFavorite::Status::ReadNeeded;return;}
+    s.observed=raw;const bool authenticated=mSawChallenge&&mAuthResponseSent;
+    s.valid=authenticated&&(!s.writing||uint16_t((raw+256)/512)==uint16_t(s.requested/512));
+    s.status=s.valid?IoHomeFavorite::Status::Verified:authenticated?IoHomeFavorite::Status::Rejected:IoHomeFavorite::Status::ObservedUnauthenticated;
+}
+void IoHomeController::serviceFavorites() {
+    if(!mFavorites||!mModule)return;
+    for(uint8_t c=0;c<16;++c)if(mFavorites[c].status==IoHomeFavorite::Status::ReadNeeded) {
+        if(!favoriteState(c).ticket){mFavorites[c].valid=false;mFavorites[c].status=IoHomeFavorite::Status::Failed;continue;}
+        if(idleForManagedOperation()&&!enqueueFavorite(c,false,0))mFavorites[c].status=IoHomeFavorite::Status::Failed;
+    }
+}
+
 bool IoHomeController::sendAutomaticPosition(IoHomecontrolChannel *channel,uint8_t percent) {
     if(!channel||!channel->isPaired()||channel->is1W()||percent>100||!channel->allowsActuatorControls()||
        !channel->productContextRevision()||channelIndexFor(channel)>=16)return false;
@@ -5260,6 +5308,7 @@ void IoHomeController::notifyCommandExchangeResult(const IoHomeQueueEntry &iEntr
     finishHeating(iEntry,iResult);
     finishAtlanticRegisterRead(iEntry,iResult);
     finishLimitation(iEntry,iResult);
+    finishFavorite(iEntry,iResult);
     if(iEntry.batteryDiagnostic) {
         const auto state=iResult==IoHomeCommandExchangeResult::Completed?IoHomeBatteryDiagnostic::State::Complete:
             mLastTxDutyDenied?IoHomeBatteryDiagnostic::State::DutyBlocked:
@@ -6264,6 +6313,8 @@ const char *IoHomeController::commandName(IoHomeCommand iCmd)
         return "Private";
     case IoHomeCommand::PrivateResponse:
         return "PrivateResponse";
+    case IoHomeCommand::SetStoredPosition:
+        return "SetStoredPosition";
     case IoHomeCommand::Private2:
         return "Private2";
     case IoHomeCommand::Private2Response:
@@ -8066,6 +8117,7 @@ void IoHomeController::loop()
         notifyCommandExchangeResult(mCurrentCmd,IoHomeCommandExchangeResult::SessionExhausted);
         mCurrentCmd.active=false;mState=ControllerState::Idle;
     }
+    serviceFavorites();
     serviceHeating();
     serviceLimitationRefresh();
     for(uint8_t c=0;c<16;++c) {
@@ -9853,7 +9905,18 @@ void IoHomeController::processResponse()
            (!(mRxFrame.ctrlByte0&IOHC_CTRL0_END)||(mRxFrame.ctrlByte0&IOHC_CTRL0_START)||
             !ioHomeHighFpReplyMatches(mCurrentCmd.statusFpHigh,mRxFrame.data,mRxFrame.dataLen))) {mState=ControllerState::WaitResponse;return;}
     }
-    if(mCurrentCmd.managementRead&&!mCurrentCmd.sensorSubscriptionToken&&!mCurrentCmd.heatingToken&&!mCurrentCmd.registerReadToken&&!mCurrentCmd.statusMpFpProbe&&!mCurrentCmd.limitationToken&&!mCurrentCmd.objectReadToken&&!mCurrentCmd.mpFpRead&&!mCurrentCmd.productActivationLength) {
+    if(IoHomeFavorite::command(mCurrentCmd.command)) {
+        if(!favoriteContext(mCurrentCmd)){mCurrentCmd.active=false;mState=ControllerState::Idle;return;}
+        const bool expired=uint32_t(millis()-mStateTimer)>=mResponseTimeoutMs||uint32_t(millis()-mExchangeStartMs)>=mCurrentCmd.sessionPolicy.totalBudgetMs;
+        uint16_t raw=0;
+        if(expired||mLastResponseFreqIdx!=mCurrentCmd.twoWayTxFreqIdx||(mRxFrame.ctrlByte0&IOHC_CTRL0_MODE_1W)||
+           (mRxFrame.commandId==IoHomeCommand::ErrorResponse?mRxFrame.dataLen!=1:
+            mRxFrame.commandId==IoHomeCommand::ChallengeRequest?mRxFrame.dataLen!=6:
+            !(mRxFrame.ctrlByte0&IOHC_CTRL0_END)||(mRxFrame.ctrlByte0&IOHC_CTRL0_START)||!IoHomeFavorite::decode(mRxFrame,raw))) {
+            mState=ControllerState::WaitResponse;return;
+        }
+    }
+    if(mCurrentCmd.managementRead&&!IoHomeFavorite::command(mCurrentCmd.command)&&!mCurrentCmd.sensorSubscriptionToken&&!mCurrentCmd.heatingToken&&!mCurrentCmd.registerReadToken&&!mCurrentCmd.statusMpFpProbe&&!mCurrentCmd.limitationToken&&!mCurrentCmd.objectReadToken&&!mCurrentCmd.mpFpRead&&!mCurrentCmd.productActivationLength) {
         if(!managementIdentityMatches(mCurrentCmd)) {
             const auto failed=mCurrentCmd;
             mCurrentCmd.active=false;mState=ControllerState::Idle;
@@ -12745,6 +12808,7 @@ bool IoHomeController::buildTxFrame(const IoHomeQueueEntry &iEntry)
        !sampleIdentityMatches(mRcmChannel,mRcmPeer,mRcmKey)))return false;
     if(iEntry.keyPrimitiveToken && (iEntry.keyPrimitiveToken!=mGetKeyOfNode.token ||
        (mGetKeyOfNode.stage!=GetKeyStage::Waiting && mGetKeyOfNode.authentication!=GetKeyAuthentication::Pending)))return false;
+    if(IoHomeFavorite::command(iEntry.command)&&!favoriteContext(iEntry))return false;
     mTxFrame.init();
     // A retry after no 2W response is a fresh attempt at the same request,
     // not the next frame in a multi-frame exchange. Keep the original
@@ -12756,6 +12820,11 @@ bool IoHomeController::buildTxFrame(const IoHomeQueueEntry &iEntry)
     mTxFrame.setSrcNode(mOwnNodeId);
     mTxFrame.setDestNode(iEntry.destNodeId);
     mTxFrame.setLowPower(resolveLowPower2W(iEntry.destNodeId));
+    if(IoHomeFavorite::command(iEntry.command)) {
+        auto *ch=channelForQueueEntry(iEntry);
+        return ch&&ch->favoriteStoreQualified()&&IoHomeFavorite::build(mTxFrame,iEntry.command==IoHomeCommand::SetStoredPosition,iEntry.param,ch->getConfigured2WAcei()==0xE7?0xE7:0x63);
+    }
+
     mTxFrame.commandId = iEntry.command;
 
     switch (iEntry.command)

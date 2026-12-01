@@ -2595,6 +2595,12 @@ void IoHomecontrol::processInputKo(GroupObject &iKo)
         return;
     }
 
+#ifdef FAV_KoBlockOffset
+    const int8_t favoriteChannel=FAV_KoCalcChannel(lAsap);
+    if(favoriteChannel>=0&&favoriteChannel<mNumChannels&&mChannels[favoriteChannel]) {
+        mChannels[favoriteChannel]->processFavoriteInput((lAsap-FAV_KoBlockOffset)%FAV_KoBlockSize,iKo);return;
+    }
+#endif
 #ifdef MAN_KoBlockOffset
     if(MAN_KoCalcChannel(lAsap)>=0)return;
 #endif

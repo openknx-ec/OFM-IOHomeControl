@@ -409,6 +409,7 @@ void IoHomecontrolChannel::loop()
     updateLimitationStatus();
     updateManualMode();
     updateAutomationLock();
+    updateFavoriteFeedback();
     updateBatteryKo();
     updateProfileParameterValidity();
     publishProductState();
@@ -3265,5 +3266,43 @@ void IoHomecontrolChannel::updateOneWayEstimate() {
         publishBinaryStatus();
         mOneWayLastPercent=percent;mOneWayEstimatePublished=true;
     }
+#endif
+}
+
+bool IoHomecontrolChannel::favoriteStoreQualified()const {
+#ifdef ParamFAV_cQualified
+    const auto *profile=getEffectiveProfileDescriptor();
+    return ParamFAV_cQualified&&mPaired&&!mIs1W&&allowsActuatorControls()&&mProtocolIdentity.valid&&
+        mProtocolIdentity.manufacturerId==2&&mProtocolIdentity.profile==2&&mProtocolIdentity.powerSaveMode==IoHomePowerMode::AlwaysAlive&&!effectiveLowPower2W()&&
+        profile&&ioHomeIsPositionSemantic(profile->mp)&&!(profile->capabilityFlags&IoHomeCapabilityBinaryOnly)&&!garageEndpointsOnly();
+#else
+    return false;
+#endif
+}
+void IoHomecontrolChannel::processFavoriteInput(uint8_t index,GroupObject &ko) {
+#ifdef ParamFAV_cQualified
+    if(!isOperational()||!ParamIOHC_cActive||ParamIOHC_cSuspend||mLocked||!favoriteStoreQualified())return;
+    if(index==FAV_KocRead){if(bool(ko.value(Dpt(1,1))))mController.requestFavorite(this,false);return;}
+    if(index!=FAV_KocStore)return;
+    uint8_t percent=ko.value(DPT_Scaling);if(percent>100)return;
+    if(ParamIOHC_cInvertDir)percent=100-percent;
+    const auto *profile=getEffectiveProfileDescriptor();if(profile&&profile->mpPolarity==ParameterPolarity::Reversed)percent=100-percent;
+    mController.requestFavorite(this,true,percent);
+#else
+    (void)index;(void)ko;
+#endif
+}
+void IoHomecontrolChannel::updateFavoriteFeedback() {
+#ifdef ParamFAV_cQualified
+    if(!ParamFAV_cQualified)return;
+    const auto &s=mController.favoriteState(_channelIndex);const uint8_t status=uint8_t(s.status);
+    if(status==mFavoritePublishedStatus&&s.ticket==mFavoritePublishedTicket)return;
+    knx.getGroupObject(FAV_KoCalcNumber(FAV_KocValid)).value(s.valid,Dpt(1,2));
+    knx.getGroupObject(FAV_KoCalcNumber(FAV_KocStatus)).value(status,Dpt(5,10));
+    if(s.valid){float percent=float(s.observed)/512;const auto *profile=getEffectiveProfileDescriptor();
+        if(profile&&profile->mpPolarity==ParameterPolarity::Reversed)percent=100-percent;
+        if(ParamIOHC_cInvertDir)percent=100-percent;
+        knx.getGroupObject(FAV_KoCalcNumber(FAV_KocReadback)).value(uint8_t(std::lround(percent)),DPT_Scaling);}
+    mFavoritePublishedStatus=status;mFavoritePublishedTicket=s.ticket;
 #endif
 }

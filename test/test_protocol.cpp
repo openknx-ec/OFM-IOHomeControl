@@ -25842,3 +25842,39 @@ TEST(controller_first_unconfirmed_move_resends_but_favorite_never_disables_it) {
     ch.onCommandExchangeResult(IoHomeCommand::Execute,20,IoHomeCommandExchangeResult::Completed);
     ASSERT_TRUE(ch.mayConfirmExecute());
 }
+
+TEST(controller_favorite_store_echo_is_not_readback_and_read_requires_authentication) {
+    for(bool authenticated:{false,true}) {
+        IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1},nonce[6]={1,2,3,4,5,6};
+        initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+        ASSERT_TRUE(!c.requestFavorite(&ch,true,76));ch.mFavoriteQualified=true;
+        ASSERT_TRUE(!c.requestFavorite(&ch,true,101));ASSERT_TRUE(c.requestFavorite(&ch,true,76));
+        IoHomeFrame tx,response;ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));ASSERT_EQ(unsigned(tx.commandId),0x0A);
+        ASSERT_EQ(tx.dataLen,8);ASSERT_EQ(tx.data[1],0x63);ASSERT_EQ(tx.data[2],0xD8);ASSERT_EQ(tx.data[4],0x98);ASSERT_EQ(tx.data[5],0);
+        const uint8_t echo[]={5,0x98,0,0,0};buildSimpleResponseFrame(response,0x123456,0x654321,IoHomeCommand::Private2Response,echo,5);
+        ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_TRUE(!c.favoriteState(0).valid);
+        ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));ASSERT_EQ(tx.commandId,IoHomeCommand::Private2);ASSERT_EQ(tx.dataLen,4);
+        if(authenticated){buildPairChallengeRequestFrame(response,0x123456,0x654321,nonce);ASSERT_TRUE(queueControllerResponse(c,response));}
+        const uint8_t readback[]={5,0x97,0xFA,0,0};buildSimpleResponseFrame(response,0x123456,0x654321,IoHomeCommand::Private2Response,readback,5);
+        ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_EQ(c.favoriteState(0).valid,authenticated);ASSERT_EQ(c.favoriteState(0).observed,0x97FA);
+        ASSERT_EQ(c.favoriteState(0).status,authenticated?IoHomeFavorite::Status::Verified:IoHomeFavorite::Status::ObservedUnauthenticated);
+        ch.invalidateProductContext();ASSERT_TRUE(!c.favoriteState(0).valid);
+    }
+}
+TEST(protocol_favorite_codec_bounds_and_result_state) {
+    IoHomeFrame f;f.init();ASSERT_TRUE(!IoHomeFavorite::build(f,true,101,0x63));
+    for(uint8_t p:{0,50,100}){ASSERT_TRUE(IoHomeFavorite::build(f,true,p,0x63));ASSERT_EQ((uint16_t(f.data[4])<<8)|f.data[5],uint16_t(p)*512);}
+    f.commandId=IoHomeCommand::Private2Response;f.dataLen=5;f.data[1]=0x97;f.data[2]=0xFA;f.data[3]=f.data[4]=0;uint16_t raw=0;
+    for(uint8_t status:{0,5,0x28,0x2D}){f.data[0]=status;ASSERT_EQ(IoHomeFavorite::decode(f,raw),status<8);}
+    f.dataLen=4;ASSERT_TRUE(!IoHomeFavorite::decode(f,raw));
+}
+
+TEST(controller_favorite_foreign_malformed_and_changed_identity_never_publish) {
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1};
+    initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);ch.mFavoriteQualified=true;
+    ASSERT_TRUE(c.requestFavorite(&ch,false));IoHomeFrame tx,response;ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));
+    const uint8_t raw[]={5,0x64,0,0,0};buildSimpleResponseFrame(response,0x123456,0x999999,IoHomeCommand::Private2Response,raw,5);
+    ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_TRUE(!c.favoriteState(0).valid);
+    response.setSrcNode(0x654321);response.dataLen=4;ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_TRUE(!c.favoriteState(0).valid);
+    ch.invalidateProductContext();response.dataLen=5;ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_TRUE(!c.favoriteState(0).valid);
+}

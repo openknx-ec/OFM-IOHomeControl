@@ -14,7 +14,7 @@ enum class IoHomeCommand : uint8_t
     DirectCommand = 0x02, // Authenticated - manual order / direct command
     Private = 0x03,       // No auth required - status query
     PrivateResponse = 0x04,
-    // Unknown0A = 0x0A,  // not used — observed in rspaargaren scan list only
+    SetStoredPosition = 0x0A, // explicit favorite storage only
     // Unknown0B = 0x0B,  // not used — observed in rspaargaren scan list only
     Private2 = 0x0C,         // Alternate private command (not used — observed in reference, no handler)
     Private2Response = 0x0D, // Response to 0x0C (not used — empty case in reference)

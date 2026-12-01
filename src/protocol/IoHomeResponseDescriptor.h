@@ -15,7 +15,7 @@ inline IoHomeResponseDisposition ioHomeResponseDisposition(IoHomeCommand request
     static constexpr IoHomeResponseDescriptor descriptors[]={
         {IoHomeCommand::SubscribeEvent,0x71,true},{IoHomeCommand::Execute,0x04,true},{IoHomeCommand::ActivateMode,0x04,true},
         {IoHomeCommand::DirectCommand,0x04,true},{IoHomeCommand::Private,0x04,true},
-        {IoHomeCommand::Private2,0x0D,true},{IoHomeCommand::PriorityLevelRequest,0x1A,true},
+        {IoHomeCommand::SetStoredPosition,0x0D,true},{IoHomeCommand::Private2,0x0D,true},{IoHomeCommand::PriorityLevelRequest,0x1A,true},
         {IoHomeCommand::Identify,0x1F,true},{IoHomeCommand::WritePrivate,0x21,true},
         {IoHomeCommand::DiscoverRequest,0x29,false},{IoHomeCommand::DiscoverSPERequest,0x2B,false},
         {IoHomeCommand::Confirmation,0x2D,false},{IoHomeCommand::Discover2ERequest,0x2F,true},

@@ -595,6 +595,8 @@ public:
   }
   void onOtherOneWayCommand() {}
   void onLinkedOneWayPress() {}
+  bool mFavoriteQualified=false;
+  bool favoriteStoreQualified()const{return mFavoriteQualified&&mPaired&&!mIs1W;}
   bool mLeftExecuteUnanswered=false;
   bool mayConfirmExecute()const{return mConfirmsExecute||!mLeftExecuteUnanswered;}
   void markUnansweredExecuteResend(){if(!mConfirmsExecute)mLeftExecuteUnanswered=true;}

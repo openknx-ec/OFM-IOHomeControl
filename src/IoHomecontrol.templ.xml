@@ -27,6 +27,7 @@
           <op:part name="IOHCManualMode" href="IoHomeManualMode.dynamic.part.xml" instances="1"><op:param name="PRODUCT_CC" value="%CC%"/></op:part>
           <op:part name="IOHCAutomation" href="IoHomeAutomation.dynamic.part.xml" instances="1"><op:param name="PRODUCT_CC" value="%CC%"/></op:part>
           <op:part name="IOHCOneWayState" href="IoHomeOneWayState.dynamic.part.xml" instances="1"><op:param name="PRODUCT_CC" value="%CC%"/></op:part>
+          <op:part name="IOHCFavorite" href="IoHomeFavorite.dynamic.part.xml" instances="1"><op:param name="PRODUCT_CC" value="%CC%"/></op:part>
           <Static>
             <Parameters>
               <!-- Per-channel parameters -->
@@ -488,6 +489,7 @@
                           <op:usePart name="IOHCLimitation" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCManualMode" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCAutomation" xpath="//Dynamic/*"/>
+                          <op:usePart name="IOHCFavorite" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCSensors" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCBattery" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCHeating" xpath="//Dynamic/*"/>
