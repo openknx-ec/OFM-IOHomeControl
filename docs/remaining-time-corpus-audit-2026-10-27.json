@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "corpus_commit": "ecc08c9b620fff1e01c5c660dec8c4acd6eb6774",
-  "original_yaml_count": 246,
+  "corpus_commit": "78385ecdbf18cb7b78a963aad9486bc22f4e5f8e",
+  "original_yaml_count": 254,
   "description": "Structural request-context audit; offsets alone do not establish RF layout or live authentication. Omitted requests remain omitted.",
   "context_counts": {
     "unknown_request_context": 71,
-    "execute_ack_excluded": 53,
+    "execute_ack_excluded": 55,
     "captured_main_info_request": 45,
     "other_private_variant_excluded": 73,
     "statuspoll_documented_request_omitted": 23
@@ -590,6 +590,30 @@
       "authentication": "unknown"
     },
     {
+      "capture": "somfy_smoove_am_exchange_priority_lock_sx1262",
+      "frame_index": 3,
+      "source_path": "test/corpus/laberning-78385ec/exchange/somfy_smoove_am_exchange_priority_lock_sx1262.yaml",
+      "request_context": "execute_ack_excluded",
+      "captured_request_index": 0,
+      "payload_bytes": 14,
+      "layout_available": true,
+      "raw_candidate_6_7": 0,
+      "synthetic_or_reference": false,
+      "authentication": "public_rekeyed_fixture_not_live_proof"
+    },
+    {
+      "capture": "somfy_smoove_am_exchange_priority_lock_sx1262",
+      "frame_index": 11,
+      "source_path": "test/corpus/laberning-78385ec/exchange/somfy_smoove_am_exchange_priority_lock_sx1262.yaml",
+      "request_context": "execute_ack_excluded",
+      "captured_request_index": 8,
+      "payload_bytes": 14,
+      "layout_available": true,
+      "raw_candidate_6_7": 0,
+      "synthetic_or_reference": false,
+      "authentication": "public_rekeyed_fixture_not_live_proof"
+    },
+    {
       "capture": "synthetic_exchange_auth",
       "frame_index": 3,
       "source_path": "test/corpus/laberning-c82d38f/exchange/synthetic_exchange_auth.yaml",
@@ -952,7 +976,7 @@
     {
       "capture": "sauter_guelma_probe_status_fp_high",
       "frame_index": 0,
-      "source_path": "test/corpus/laberning-pr248-ca3ffd6/probe/sauter_guelma_probe_status_fp_high.yaml",
+      "source_path": "test/corpus/laberning-78385ec/probe/sauter_guelma_probe_status_fp_high.yaml",
       "request_context": "unknown_request_context",
       "captured_request_index": null,
       "payload_bytes": 12,
@@ -964,7 +988,7 @@
     {
       "capture": "sauter_guelma_probe_status_fp_high",
       "frame_index": 1,
-      "source_path": "test/corpus/laberning-pr248-ca3ffd6/probe/sauter_guelma_probe_status_fp_high.yaml",
+      "source_path": "test/corpus/laberning-78385ec/probe/sauter_guelma_probe_status_fp_high.yaml",
       "request_context": "unknown_request_context",
       "captured_request_index": null,
       "payload_bytes": 6,
