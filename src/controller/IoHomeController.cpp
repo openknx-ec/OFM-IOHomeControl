@@ -1873,6 +1873,12 @@ OneWayCopyShape IoHomeController::oneWayCopyShape(OneWayPowerClass iPowerClass,
         iPowerClass = OneWayPowerClass::LowPower;
     switch (iPowerClass)
     {
+    case OneWayPowerClass::ShortBurst:
+        return {IOHC_PREAMBLE_NORMAL_START, false};
+    case OneWayPowerClass::WakeBurst:
+        return iCopyIndex==0
+            ? OneWayCopyShape{static_cast<uint16_t>(wakePreamble?wakePreamble:ioHomePreambleForDurationMs(515)),true}
+            : OneWayCopyShape{IOHC_PREAMBLE_NORMAL_START,false};
     case OneWayPowerClass::AlwaysAlive:
         return {IOHC_PREAMBLE_NORMAL_START, false};
     case OneWayPowerClass::LowPower:
@@ -1900,6 +1906,8 @@ const char *IoHomeController::oneWayPowerClassName(OneWayPowerClass iPowerClass)
 {
     switch (iPowerClass)
     {
+    case OneWayPowerClass::ShortBurst: return "short-burst";
+    case OneWayPowerClass::WakeBurst: return "wake-burst-515ms";
     case OneWayPowerClass::AlwaysAlive: return "always-alive";
     case OneWayPowerClass::LowPower: return "low-power";
     case OneWayPowerClass::Automatic:
@@ -9266,8 +9274,10 @@ void IoHomeController::processTxInProgress()
 
 void IoHomeController::processTx1WRepeat()
 {
-    if (millis() - mTx1WRepeatTimer < IOHC_1W_REPEAT_INTERVAL_MS)
-        return; // wait for interval
+    const auto power=effectiveOneWayPowerClass(channelForQueueEntry(mCurrentCmd));
+    const uint32_t gap=power==OneWayPowerClass::ShortBurst||power==OneWayPowerClass::WakeBurst?0:IOHC_1W_REPEAT_INTERVAL_MS;
+    if (uint32_t(millis() - mTx1WRepeatTimer) < gap)
+        return;
 
     if (mTx1WHopFrequencies)
     {
@@ -11147,7 +11157,9 @@ bool IoHomeController::processPairWait1WBlind(ControllerState iNextState)
 
     if (mTx1WRepeatTimer != 0)
     {
-        if (millis() - mTx1WRepeatTimer < IOHC_1W_REPEAT_INTERVAL_MS)
+        const auto power=pairingOneWayPowerClass();
+        const uint32_t gap=power==OneWayPowerClass::ShortBurst||power==OneWayPowerClass::WakeBurst?0:IOHC_1W_REPEAT_INTERVAL_MS;
+        if (uint32_t(millis() - mTx1WRepeatTimer) < gap)
             return true;
 
         mTx1WRepeatTimer = 0;

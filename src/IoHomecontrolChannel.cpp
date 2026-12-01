@@ -360,7 +360,7 @@ void IoHomecontrolChannel::setup()
             : OneWayEnrollmentDestinationPolicy::Automatic);
     setConfigured1WEnrollmentClassMask(lOneWayEnrollmentClasses);
     setConfigured1WPowerClass(
-        lOneWayPowerClass <= static_cast<uint8_t>(OneWayPowerClass::LowPower)
+        lOneWayPowerClass <= static_cast<uint8_t>(OneWayPowerClass::WakeBurst)
             ? static_cast<OneWayPowerClass>(lOneWayPowerClass)
             : OneWayPowerClass::Automatic);
 #ifdef MVS_ParamBlockOffset

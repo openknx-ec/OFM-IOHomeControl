@@ -347,10 +347,12 @@
                 </TypeRestriction>
               </ParameterType>
               <ParameterType Id="%AID%_PT-IOHCOneWayPowerClass" Name="IOHCOneWayPowerClass">
-                <TypeRestriction Base="Value" SizeInBit="2">
+                <TypeRestriction Base="Value" SizeInBit="3">
                   <Enumeration Text="Automatisch (VELUX: immer erreichbar)" Value="0" Id="%ENID%" />
                   <Enumeration Text="Immer erreichbar (32 / 32 / 32 / 32)" Value="1" Id="%ENID%" />
                   <Enumeration Text="Low Power (1024 / 32 / 32 / 32)" Value="2" Id="%ENID%" />
+                  <Enumeration Text="Vier kurze Kopien ohne feste Pause (explizit)" Value="3" Id="%ENID%" />
+                  <Enumeration Text="515 ms Wake + drei kurze Kopien ohne feste Pause (explizit)" Value="4" Id="%ENID%" />
                 </TypeRestriction>
               </ParameterType>
               <ParameterType Id="%AID%_PT-IOHCOneWayManufacturer" Name="IOHCOneWayManufacturer">

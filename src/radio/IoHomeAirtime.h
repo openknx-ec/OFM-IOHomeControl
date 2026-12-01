@@ -19,6 +19,14 @@ inline uint64_t ioHomePreambleBytesForMs(uint32_t milliseconds, IoHomeTxPhy phy 
     return (uint64_t(milliseconds) * 38400U + divisor / 2U) / divisor;
 }
 
+// Actual configured bitrate register ratios; round up so duration is never shortened.
+inline uint64_t ioHomePreambleForDurationMs(uint32_t milliseconds, IoHomeTxPhy phy=kIoHomeTxPhy) {
+    const uint64_t numerator=phy==IoHomeTxPhy::Sx1276IoHome?32000000ULL:1024000000ULL;
+    const uint64_t denominator=(phy==IoHomeTxPhy::Sx1276IoHome?833ULL:26667ULL)*
+        1000ULL*ioHomePreambleBitsPerByte(phy);
+    return (uint64_t(milliseconds)*numerator+denominator-1)/denominator;
+}
+
 struct IoHomeAirtime {
     uint32_t preambleBits, syncBits, bodyBits, preambleUs, packetUs, budgetMs;
 };

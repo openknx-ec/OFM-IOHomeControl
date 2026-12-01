@@ -25570,3 +25570,36 @@ TEST(controller_limitation_success_with_state_bits_and_failure_no_dry) {
         ASSERT_EQ(c.limitationValid(0),status<8);
     }
 }
+
+TEST(protocol_explicit_oneway_burst_profiles_preserve_legacy) {
+    using P=OneWayPowerClass;
+    for(uint8_t manufacturer:{0,1,2,7})for(uint8_t copy=0;copy<4;++copy) {
+        const auto shortCopy=IoHomeController::oneWayCopyShape(P::ShortBurst,manufacturer,copy);
+        ASSERT_EQ(shortCopy.preamble,IOHC_PREAMBLE_NORMAL_START);ASSERT_TRUE(!shortCopy.lowPower);
+        const auto wake=IoHomeController::oneWayCopyShape(P::WakeBurst,manufacturer,copy);
+        ASSERT_EQ(wake.lowPower,copy==0);
+        ASSERT_EQ(wake.preamble,copy==0?ioHomePreambleForDurationMs(515):IOHC_PREAMBLE_NORMAL_START);
+    }
+    ASSERT_TRUE(ioHomePreambleForDurationMs(UINT32_MAX)>UINT16_MAX);
+    ASSERT_EQ(ioHomePreambleForDurationMs(0),0U);
+    ASSERT_EQ(ioHomePreambleForDurationMs(515,IoHomeTxPhy::Sx1262SoftwareUart),2472U);
+    ASSERT_EQ(ioHomePreambleForDurationMs(515,IoHomeTxPhy::Sx1276IoHome),1979U);
+}
+
+TEST(controller_explicit_bursts_have_four_copies_without_fixed_gap) {
+    for(auto power:{OneWayPowerClass::ShortBurst,OneWayPowerClass::WakeBurst}) {
+        IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1};
+        initOneWayPairingModeControllerForTest(c,m,ch,0x123456,0x654321,key);
+        ch.setNodeId(0x654321);ch.setConfigured1WPowerClass(power);
+        ASSERT_TRUE(c.sendCommand(0x654321,key,IoHomeCommand::Execute,50));
+        for(unsigned i=0;i<35;++i){ioHomeTestAdvanceMillis(1);c.loop();}
+        const auto &packets=c.radio().testTransmittedPackets();ASSERT_EQ(packets.size(),4U);
+        for(unsigned i=0;i<4;++i) {
+            ASSERT_EQ(c.radio().testTransmitFrequencies()[i],IOHC_FREQ_2);
+            ASSERT_EQ(bool(packets[i][1]&IOHC_CTRL1_LOW_POWER),power==OneWayPowerClass::WakeBurst&&i==0);
+            ASSERT_EQ(c.radio().testTransmitPreambles()[i],power==OneWayPowerClass::WakeBurst&&i==0?2472U:IOHC_PREAMBLE_NORMAL_START);
+            ASSERT_MEM_EQ(packets[i].data()+2,packets[0].data()+2,packets[i].size()-2);
+        }
+        ASSERT_EQ(ch.getSequence1W(),1);
+    }
+}

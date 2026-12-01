@@ -903,7 +903,7 @@ class ChannelUiTest(unittest.TestCase):
         self.assertIsNotNone(power_class)
         self.assertEqual(
             {item.get("Value") for item in power_class.findall(".//k:Enumeration", NS)},
-            {"0", "1", "2"},
+            {"0", "1", "2", "3", "4"},
         )
 
         parameters = {

@@ -320,6 +320,8 @@ enum class OneWayPowerClass : uint8_t
     Automatic = 0,
     AlwaysAlive = 1,
     LowPower = 2,
+    ShortBurst = 3, // explicit gap-free four short copies, independent of manufacturer
+    WakeBurst = 4, // explicit gap-free 515 ms wake then three short copies
 };
 
 // Configurable VELUX enrollment class sweep. A stored value of zero means the
