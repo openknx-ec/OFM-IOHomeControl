@@ -17253,6 +17253,7 @@ TEST(controller_2w_final_response_wait_and_sx1262_dwell)
     initPaired2WControllerForTest(lController, lModule, lChannel,
                                   lRemoteNodeId, lDeviceNodeId, lKey);
 
+    lChannel.markUnansweredExecuteResend(); // exercise dwell for a known silent target
     ASSERT_TRUE(lController.sendCommand(lDeviceNodeId, lKey, IoHomeCommand::Execute, 50));
     lController.loop();
     lController.loop();
@@ -21768,6 +21769,7 @@ TEST(controller_moto_authentication_without_final_reply_never_claims_actuation)
     const uint8_t key[16]={1}, challenge[6]={1,2,3,4,5,6};
     IoHomeController c; IoHomecontrol m; IoHomecontrolChannel ch;
     initPaired2WControllerForTest(c,m,ch,0x831F2A,0x7E9E6E,key);
+    ch.markUnansweredExecuteResend(); // this test isolates a known non-confirming peer
     ch.setManualProfileOverride(0x0140); ch.setGarageEndpointsOnly(true);
     ASSERT_TRUE(c.sendCommand(0x7E9E6E,key,IoHomeCommand::Execute,0));
     IoHomeFrame request,response; ASSERT_TRUE(transmitQueuedControllerFrame(c,request));
@@ -25821,4 +25823,22 @@ TEST(protocol_oneway_estimate_late_reports_frame_lights_and_new_configuration) {
     ASSERT_TRUE(e.known);ASSERT_EQ(e.position,50);ASSERT_TRUE(!e.stopArmed);
     e.configure(E::Way::Timed,20000,10000);ASSERT_TRUE(!e.known);
     e.known=true;e.position=100;e.queued(4,0,50);e.report(4,true,1000);e.otherCommand();ASSERT_TRUE(!e.stopArmed&&!e.known);
+}
+
+TEST(controller_first_unconfirmed_move_resends_but_favorite_never_disables_it) {
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1},nonce[6]={1,2,3,4,5,6};
+    initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+    auto count=[&](){unsigned total=0;for(const auto &wire:c.radio().testTransmittedPackets())if(wire[8]==0)++total;return total;};
+    auto unconfirmed=[&](uint8_t parameter){
+        if(!c.sendCommand(ch.getNodeId(),key,IoHomeCommand::Execute,parameter))return false;
+        IoHomeFrame tx,challenge;if(!transmitQueuedControllerFrame(c,tx))return false;
+        buildPairChallengeRequestFrame(challenge,0x123456,0x654321,nonce);if(!queueControllerResponse(c,challenge))return false;
+        for(unsigned i=0;i<1000&&c.state()!=ControllerState::Idle;++i){ioHomeTestAdvanceMillis(50);c.loop();}
+        return c.state()==ControllerState::Idle;
+    };
+    ASSERT_TRUE(unconfirmed(0xD8));ASSERT_EQ(count(),1U);ASSERT_TRUE(ch.mayConfirmExecute());
+    ASSERT_TRUE(unconfirmed(50));ASSERT_EQ(count(),3U);ASSERT_TRUE(!ch.mayConfirmExecute());
+    ASSERT_TRUE(unconfirmed(20));ASSERT_EQ(count(),4U);
+    ch.onCommandExchangeResult(IoHomeCommand::Execute,20,IoHomeCommandExchangeResult::Completed);
+    ASSERT_TRUE(ch.mayConfirmExecute());
 }

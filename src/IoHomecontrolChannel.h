@@ -96,7 +96,7 @@ public:
   bool mOneWayEstimatePublished=false,mOneWayValidPublished=false,mOneWayLastValid=false;
   uint8_t mOneWayLastPercent=255;
   uint32_t productContextRevision() const {return mProductContextRevision;}
-  void invalidateProductContext() {mOneWayEstimate.invalidate();mWindowMainOnly=false;clearStatusPollTracking();invalidateHeatingFeedback();mOptimisticPosition={};invalidateBattery();clearLastDeviceEvent();mProfileReceivedMask=0;mRequestedSpeedIndex=0;mProductRuntime.invalidate();mPhysicalBounds.invalidate();mProductContextRevision=mProductContextRevision==0xFFFFFFFF?0:mProductContextRevision?mProductContextRevision+1:0;}
+  void invalidateProductContext() {mLeftExecuteUnanswered=false;mConfirmsExecute=false;mOneWayEstimate.invalidate();mWindowMainOnly=false;clearStatusPollTracking();invalidateHeatingFeedback();mOptimisticPosition={};invalidateBattery();clearLastDeviceEvent();mProfileReceivedMask=0;mRequestedSpeedIndex=0;mProductRuntime.invalidate();mPhysicalBounds.invalidate();mProductContextRevision=mProductContextRevision==0xFFFFFFFF?0:mProductContextRevision?mProductContextRevision+1:0;}
   IoHomePhysicalBounds &physicalBounds(){return mPhysicalBounds;}
   const IoHomePhysicalBounds &physicalBounds()const{return mPhysicalBounds;}
   IoHomeProductRuntime &productRuntime() {return mProductRuntime;}
@@ -189,6 +189,9 @@ public:
   uint32_t twoWayMovingEvidenceGeneration() const { return m2WMovingEvidenceGeneration; }
   void onUnanswered2WWake(uint32_t iExchangeStartMs, uint32_t iGeneration);
   bool confirmsExecute() const;
+  bool mayConfirmExecute()const{return mConfirmsExecute||!mLeftExecuteUnanswered;}
+  void markUnansweredExecuteResend(){if(!mConfirmsExecute)mLeftExecuteUnanswered=true;}
+  bool mLeftExecuteUnanswered=false;
   TwoWayWakeBelief twoWayWakeBeliefAt(uint32_t iNowMs, bool iStopCommand = false) const;
   bool twoWayLastHeardAgeAt(uint32_t iNowMs, uint32_t &oAgeMs) const;
   bool hasStopSettlePollPending() const;

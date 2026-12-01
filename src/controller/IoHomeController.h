@@ -175,7 +175,8 @@ struct IoHomeQueueEntry
   bool ownedStatusPoll=false;
   bool trackedStatusPoll=false;
   bool statusPollRfStarted=false;
-  bool automaticPosition=false; // use the existing padding before statusPollEpoch
+  uint8_t automaticPosition:1;
+  uint8_t executeResent:1; // accepted RF resend only; share the existing origin byte
   uint32_t statusPollEpoch=0;
   bool batteryDiagnostic=false;
   uint32_t keyPrimitiveToken;

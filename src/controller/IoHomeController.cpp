@@ -5300,6 +5300,9 @@ void IoHomeController::notifyCommandExchangeResult(const IoHomeQueueEntry &iEntr
         lOutcomeHealth.rxReadFailCount != mExchangeStartReadFailCount ||
         lOutcomeHealth.crcErrorCount != mExchangeStartCrcErrorCount ? "no_response_invalid_frame_observed" :
         iEntry.sawWrongPeer ? "no_response_wrong_peer_observed" : "no_response";
+    if(auto *channel=channelForQueueEntry(iEntry))
+        if(!channel->is1W()&&iEntry.command==IoHomeCommand::Execute&&iEntry.executeResent&&
+           iResult==IoHomeCommandExchangeResult::AuthenticatedUnconfirmed)channel->markUnansweredExecuteResend();
     const auto *outcomeChannel=channelForQueueEntry(iEntry);
     if(!outcomeChannel||!outcomeChannel->is1W()) {
         mLastTwoWayOutcome={};mLastTwoWayOutcome.valid=true;
@@ -9220,6 +9223,8 @@ void IoHomeController::processTxPending()
                      static_cast<unsigned>(lPreamble),
                      static_cast<unsigned long>(mDirectedRequestTxStartUs));
         }
+        if(!lIs1WFrame&&mCurrentCmd.command==IoHomeCommand::Execute&&mCurrentCmd.retryReason==TwoWayRetryReason::NoClosingReply)
+            mCurrentCmd.executeResent=true;
         if (!lIs1WFrame) {
             // Timing sample initialized before the accepted tx_started snapshot.
         }
@@ -9496,7 +9501,7 @@ void IoHomeController::processWaitResponse()
 
                 IoHomecontrolChannel *lChannel = channelForQueueEntry(mCurrentCmd);
                 const bool lRepeatable = repeatSafeExecute(mCurrentCmd);
-                const bool lKnownConfirmer = lChannel && lChannel->confirmsExecute();
+                const bool lKnownConfirmer = lChannel && lChannel->mayConfirmExecute();
                 const bool lRetrySafe = lKnownConfirmer && lRepeatable &&
                                         mCurrentCmd.authenticatedUnconfirmedTries <= 1U &&
                                         mCurrentCmd.retries < lMaxRetries &&

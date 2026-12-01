@@ -595,6 +595,9 @@ public:
   }
   void onOtherOneWayCommand() {}
   void onLinkedOneWayPress() {}
+  bool mLeftExecuteUnanswered=false;
+  bool mayConfirmExecute()const{return mConfirmsExecute||!mLeftExecuteUnanswered;}
+  void markUnansweredExecuteResend(){if(!mConfirmsExecute)mLeftExecuteUnanswered=true;}
   bool confirmsExecute() const { return mConfirmsExecute; }
   TwoWayWakeBelief twoWayWakeBeliefAt(uint32_t iNowMs, bool iStopCommand = false) const
   {
