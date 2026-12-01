@@ -194,6 +194,7 @@ public:
   uint32_t twoWayMovingEvidenceGeneration() const { return m2WMovingEvidenceGeneration; }
   void onUnanswered2WWake(uint32_t iExchangeStartMs, uint32_t iGeneration);
   bool confirmsExecute() const;
+  bool acceptsEstimatedStop(uint32_t generation);
   bool mayConfirmExecute()const{return mConfirmsExecute||!mLeftExecuteUnanswered;}
   void markUnansweredExecuteResend(){if(!mConfirmsExecute)mLeftExecuteUnanswered=true;}
   bool mLeftExecuteUnanswered=false;

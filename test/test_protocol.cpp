@@ -25934,3 +25934,19 @@ TEST(protocol_velux_resting_field_frames_keep_independent_sequence_and_payload) 
     ASSERT_EQ(a.data[2],0);ASSERT_EQ(b.data[2],0xD4);
     ASSERT_TRUE(a.hasHmac&&b.hasHmac);
 }
+
+TEST(controller_estimated_stop_requires_live_generation_but_explicit_stop_does_not) {
+    for(uint8_t variant:{0,1,2,3}) {
+        IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1};
+        initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+        ch.setIs1W(true);ch.setOneWayControllerNodeId(0x123457);ch.setOneWayControllerKey(key);
+        if(variant!=2){ASSERT_TRUE(c.sendEstimatedStop(&ch));ch.mEstimatedStopTicket=variant?c.lastEnqueuedGeneration():0;}
+        else ASSERT_TRUE(c.sendChannelCommand(&ch,IoHomeCommand::Execute,0xD2));
+        if(variant==3){
+            for(unsigned n=0;n<100&&c.state()!=ControllerState::TxPending;++n){c.loop();ioHomeTestAdvanceMillis(1);}
+            ASSERT_EQ(c.state(),ControllerState::TxPending);ASSERT_EQ(c.radio().testTransmitCount(),0U);ch.mEstimatedStopTicket=0;
+        }
+        for(unsigned n=0;n<100;++n){c.loop();ioHomeTestAdvanceMillis(20);}
+        ASSERT_EQ(c.radio().testTransmitCount()>0,variant==1||variant==2);
+    }
+}

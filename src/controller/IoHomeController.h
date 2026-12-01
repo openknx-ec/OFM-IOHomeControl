@@ -177,6 +177,7 @@ struct IoHomeQueueEntry
   bool trackedStatusPoll=false;
   bool statusPollRfStarted=false;
   uint8_t automaticPosition:1;
+  uint8_t estimatedStop:1; // generation-bound automatic one-way STOP
   uint8_t executeResent:1; // accepted RF resend only; share the existing origin byte
   uint32_t statusPollEpoch=0;
   bool batteryDiagnostic=false;
@@ -612,6 +613,8 @@ public:
   bool sendChannelCommand(IoHomecontrolChannel *iChannel,
                           IoHomeCommand iCmd, uint8_t iParam,
                           uint8_t iParam2 = 0xFF, uint8_t iParam3 = 0xFF);
+
+  bool sendEstimatedStop(IoHomecontrolChannel *channel);
 
   // Explicit 1W position convention helpers. UI/Open percent uses 100=open;
   // raw IOHC closedness uses 0=open and 100=closed. The generic Execute

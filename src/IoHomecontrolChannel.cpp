@@ -3243,11 +3243,15 @@ bool IoHomecontrolChannel::oneWayEstimateEnabled() {
     return false;
 #endif
 }
+bool IoHomecontrolChannel::acceptsEstimatedStop(uint32_t generation) {
+    return oneWayEstimateEnabled()&&isOperational()&&ParamIOHC_cActive&&!ParamIOHC_cSuspend&&
+        mOneWayEstimate.pending&&mOneWayEstimate.ticket==generation;
+}
 void IoHomecontrolChannel::updateOneWayEstimate() {
     if(!isOperational()||!ParamIOHC_cActive||ParamIOHC_cSuspend)mOneWayEstimate.invalidate();
     const uint32_t now=millis();mOneWayEstimate.tick(now);
     if(mOneWayEstimate.stopDue(now)) {
-        if(mController.sendChannelCommand(this,IoHomeCommand::Execute,0xD2))
+        if(mController.sendEstimatedStop(this))
             mOneWayEstimate.queued(mController.lastEnqueuedGeneration(),0xD2,mOneWayEstimate.position);
         else mOneWayEstimate.invalidate();
     }

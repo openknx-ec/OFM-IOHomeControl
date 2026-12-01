@@ -2238,6 +2238,12 @@ bool IoHomeController::sendChannelCommand(IoHomecontrolChannel *iChannel,
     return queuePush(lEntry);
 }
 
+bool IoHomeController::sendEstimatedStop(IoHomecontrolChannel *channel) {
+    if(!sendChannelCommand(channel,IoHomeCommand::Execute,0xD2))return false;
+    mCmdQueue[(mQueueHead+IOHC_CMD_QUEUE_SIZE-1)%IOHC_CMD_QUEUE_SIZE].estimatedStop=true;
+    return true;
+}
+
 bool IoHomeController::sendOneWayButton(uint32_t iDestNodeId, const uint8_t *iEncKey, uint16_t iButtonCode)
 {
     IoHomeQueueEntry lEntry;
@@ -9143,6 +9149,12 @@ void IoHomeController::processTxPending()
            ch->productContextRevision()==mCurrentCmd.productContextRevision&&!std::memcmp(ch->getEncryptionKey(),mCurrentCmd.managementKey,16))
             ch->onStatusPollDeferred(backgroundPollPauseRemaining(),false);
         mCurrentCmd.active=false;mState=ControllerState::Idle;return;
+    }
+    if(mCurrentCmd.estimatedStop) {
+        auto *channel=mModule?mModule->getChannel(mCurrentCmd.sourceChannelIndex):nullptr;
+        if(!channel||!channel->acceptsEstimatedStop(mCurrentCmd.observationGeneration)) {
+            mCurrentCmd.active=false;mState=ControllerState::Idle;return;
+        }
     }
     if (mCurrentCmd.ownedStatusPoll) {
         auto *ch=mModule?mModule->getChannel(mCurrentCmd.sourceChannelIndex):nullptr;

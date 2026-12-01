@@ -600,6 +600,8 @@ public:
   bool mFavoriteQualified=false;
   bool favoriteStoreQualified()const{return mFavoriteQualified&&mPaired&&!mIs1W;}
   bool mLeftExecuteUnanswered=false;
+  uint32_t mEstimatedStopTicket=0;
+  bool acceptsEstimatedStop(uint32_t generation)const{return mIs1W&&mEstimatedStopTicket==generation;}
   bool mayConfirmExecute()const{return mConfirmsExecute||!mLeftExecuteUnanswered;}
   void markUnansweredExecuteResend(){if(!mConfirmsExecute)mLeftExecuteUnanswered=true;}
   bool confirmsExecute() const { return mConfirmsExecute; }
