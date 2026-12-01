@@ -5,6 +5,7 @@ Upstream classification/outcome values describe upstream transport tests, not ac
 """
 from pathlib import Path
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -60,7 +61,16 @@ def validate_document(document, path):
     if document.get("key") not in {"unknown", "corpus"}:
         raise ValueError("only unknown or explicitly public corpus keys are allowed")
     import validate  # vendored original schema, CRC and recoverable-key safety gate
-    validate.validate_capture(document, path)
+    # Extend only the reviewed 868 MHz A/M expectation field. Keep the pinned
+    # 868 helper set; do not import Bridle or 2.4 GHz protocol/schema support.
+    checked=document
+    oneway=(document.get('expect') or {}).get('oneway') or {}
+    if 'am_state' in oneway:
+        if oneway['am_state'] not in {'none','auto','manual','unknown'}:
+            raise ValueError('unreviewed A/M expectation')
+        checked=copy.deepcopy(document)
+        checked['expect']['oneway'].pop('am_state')
+    validate.validate_capture(checked, path)
 
 def read_capture(root, entry):
     if entry["classification"] not in ALLOWED_STATES:

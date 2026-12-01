@@ -8,26 +8,26 @@
     {
       "upstream_path": "scripts/corpus/build.py",
       "local_path": "test/corpus/laberning_tools/build.py",
-      "sha256": "c3434f34eb212e26dc94e5ac4d7d782c7c0ea27cdff8b5e4e05e4eb26ef338b8",
-      "git_blob_sha1": "788df7fee9626c3b47bbb323cdb235911204fb25"
+      "sha256": "bc4701f2df949388d8978821654188357ffdc8ac3b7cb8a88677f776907c9974",
+      "git_blob_sha1": "ed5e08e27a6e021479f3ce8421b140f48c3866f9"
     },
     {
       "upstream_path": "scripts/corpus/validate.py",
       "local_path": "test/corpus/laberning_tools/validate.py",
-      "sha256": "395b13513f61892a1542910803d68e1d4a0df6f7ecbce68ab223e33e774fe17e",
-      "git_blob_sha1": "42c734c05ed3ee4896b63eb2ba52b128fa192f16"
+      "sha256": "e566b075ac2888db22c9476b58d3a28d9acf4cf5c86e996f862e87052932ccd4",
+      "git_blob_sha1": "2312942436973e18de57e59afd3a4b5b5f7c4ce2"
     },
     {
       "upstream_path": "scripts/corpus/protolib.py",
       "local_path": "test/corpus/laberning_tools/protolib.py",
-      "sha256": "186d6d9d098539ea308e6cd23815d37ec2a94b55052b21b29585ed62f7d668dc",
-      "git_blob_sha1": "ec88d10b3e407b9be5d74f4b239646062d02bf5f"
+      "sha256": "d0db8a5dc637730c524c21b52902d900c57a1e2e6d43feb088a75662491d04bd",
+      "git_blob_sha1": "38d4863cade9dad854a711cd6c8979e1eba4f807"
     },
     {
       "upstream_path": "scripts/corpus/naming.py",
       "local_path": "test/corpus/laberning_tools/naming.py",
-      "sha256": "a3b3af95d5e4f2b61f3d3c5dede0db52f73d5c2301170597fe9a9a278e206322",
-      "git_blob_sha1": "d932500a8b6f8c4e127c1e65038bab5ded5dc5a7"
+      "sha256": "9711f1f8f22606e87861867c90e892313ea79aa6c1a9b12085f8a110f40547d1",
+      "git_blob_sha1": "e2de03dd9c292908f4b6957c045b152ffbdba9ef"
     },
     {
       "upstream_path": "LICENSE",

@@ -77,11 +77,6 @@ def main():
             changes.append(dict(upstream_path=source, status='removed'))
     manifest.update(previous_commit=old['commit'], commit=PIN, entries=[entries[k] for k in sorted(entries)],
         inventory_delta=changes, excluded_inventory=excluded, historical_manifest=str(archive.relative_to(ROOT)))
-    for helper in manifest['helper_sources']:
-        data = git('show', PIN+':'+helper['upstream_path'])
-        (ROOT/helper['local_path']).write_bytes(data)
-        helper['sha256'] = sha(data)
-        helper['git_blob_sha1'] = hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
     manifest['inventory_sha256'] = inventory(manifest['entries'])
     manifest['upstream_inventory_sha256'] = inventory([r for r in manifest['entries'] if r['in_upstream_snapshot']])
     path.write_text(json.dumps(manifest, indent=2)+'\n')
