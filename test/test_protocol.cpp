@@ -25920,3 +25920,17 @@ TEST(controller_pairing_opening_uses_cca_and_continuation_keeps_session_frequenc
         c.cancelPairing();ASSERT_TRUE(!ch.isPaired());
     }
 }
+
+TEST(protocol_velux_resting_field_frames_keep_independent_sequence_and_payload) {
+    // Application log only: no capture key, no CRC or original MAC verification.
+    const uint8_t shortFrame[]={0xF6,0x00,0x00,0x00,0x3F,0x3A,0x12,0x30,0x00,0x01,0x61,0x00,0x00,0x00,0x00,0x1A,0x8D,0xA7,0x89,0x0E,0xC7,0xCE,0x3B};
+    const uint8_t longFrame[]={0xF8,0x00,0x00,0x00,0x7F,0x3A,0x12,0x30,0x00,0x01,0x61,0xD4,0x00,0x80,0xC8,0x00,0x00,0x1A,0x8E,0x9C,0x2C,0x5B,0xEB,0x25,0x44};
+    IoHomeFrame a,b;ASSERT_TRUE(a.deserializeRawWithOptionalCrc(shortFrame,sizeof(shortFrame)));
+    ASSERT_TRUE(b.deserializeRawWithOptionalCrc(longFrame,sizeof(longFrame)));
+    ASSERT_EQ(a.commandId,IoHomeCommand::Execute);ASSERT_EQ(b.commandId,IoHomeCommand::Execute);
+    ASSERT_EQ(a.dataLen,8);ASSERT_EQ(b.dataLen,10);
+    ASSERT_EQ(a.data[6],0x1A);ASSERT_EQ(a.data[7],0x8D);
+    ASSERT_EQ(b.data[8],0x1A);ASSERT_EQ(b.data[9],0x8E);
+    ASSERT_EQ(a.data[2],0);ASSERT_EQ(b.data[2],0xD4);
+    ASSERT_TRUE(a.hasHmac&&b.hasHmac);
+}

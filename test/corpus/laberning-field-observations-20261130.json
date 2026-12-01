@@ -1,0 +1,583 @@
+{
+  "schema": 1,
+  "kind": "application_log_field_evidence",
+  "replay_on_air": false,
+  "crc": "not_logged",
+  "mac": "not_verified_no_capture_key",
+  "reports": [
+    {
+      "id": 7287954399,
+      "source_url": "https://github.com/laberning/home_io_control/issues/279#issuecomment-7287954399",
+      "created_at": "2026-11-30T18:30:39Z",
+      "body_sha256": "c67361de1c08f60fcd57382a7cfa1f99fb7f98466508834e6ecb9e10798f9182",
+      "assessment": "Resting OPEN/CLOSE reportedly require 7–12 presses; reversing during movement and STOP work immediately. Duplicate parser lines are retained, not counted as independent RF copies. Wake acquisition remains unqualified.",
+      "observations": [
+        {
+          "line": 7,
+          "timestamp": "19:22:32.580",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F 3A 12 30 00 01 61 00 00 00 00 1A 8D A7 89 0E C7 CE 3B"
+        },
+        {
+          "line": 12,
+          "timestamp": "19:22:32.580",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F 3A 12 30 00 01 61 00 00 00 00 1A 8D A7 89 0E C7 CE 3B"
+        },
+        {
+          "line": 15,
+          "timestamp": "19:22:32.585",
+          "direction": "RX",
+          "length": 25,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F8 00 00 00 7F 3A 12 30 00 01 61 D4 00 80 C8 00 00 1A 8E 9C 2C 5B EB 25 44"
+        },
+        {
+          "line": 20,
+          "timestamp": "19:22:32.588",
+          "direction": "RX",
+          "length": 25,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F8 00 00 00 7F 3A 12 30 00 01 61 D4 00 80 C8 00 00 1A 8E 9C 2C 5B EB 25 44"
+        },
+        {
+          "line": 26,
+          "timestamp": "19:22:34.730",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 C8 00 00 00 04 04 54 32 93 07 EE EE"
+        },
+        {
+          "line": 28,
+          "timestamp": "19:22:34.730",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 C8 00 00 00 04 04 54 32 93 07 EE EE"
+        },
+        {
+          "line": 30,
+          "timestamp": "19:22:34.730",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 C8 00 00 00 04 04 54 32 93 07 EE EE"
+        },
+        {
+          "line": 32,
+          "timestamp": "19:22:34.730",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 C8 00 00 00 04 04 54 32 93 07 EE EE"
+        },
+        {
+          "line": 39,
+          "timestamp": "19:22:36.924",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 00 00 00 00 04 05 B3 9C 0D F5 15 B5"
+        },
+        {
+          "line": 41,
+          "timestamp": "19:22:36.924",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 00 00 00 00 04 05 B3 9C 0D F5 15 B5"
+        },
+        {
+          "line": 43,
+          "timestamp": "19:22:36.924",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 00 00 00 00 04 05 B3 9C 0D F5 15 B5"
+        },
+        {
+          "line": 45,
+          "timestamp": "19:22:36.924",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 00 00 00 00 04 05 B3 9C 0D F5 15 B5"
+        },
+        {
+          "line": 52,
+          "timestamp": "19:22:42.720",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F 3A 12 30 00 01 61 D2 00 00 00 1A 8F 08 DE 22 6F E5 0A"
+        },
+        {
+          "line": 57,
+          "timestamp": "19:22:42.720",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F 3A 12 30 00 01 61 D2 00 00 00 1A 8F 08 DE 22 6F E5 0A"
+        },
+        {
+          "line": 60,
+          "timestamp": "19:22:43.159",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F 3A 12 30 00 01 61 D2 00 00 00 1A 8F 08 DE 22 6F E5 0A"
+        },
+        {
+          "line": 63,
+          "timestamp": "19:22:43.225",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 20 00 00 3F 3A 12 30 00 01 61 D2 00 00 00 1A 90 42 36 5D F8 67 14"
+        },
+        {
+          "line": 68,
+          "timestamp": "19:22:43.236",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F 3A 12 30 00 01 61 D2 00 00 00 1A 90 42 36 5D F8 67 14"
+        },
+        {
+          "line": 71,
+          "timestamp": "19:22:43.248",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F 3A 12 30 00 01 61 D2 00 00 00 1A 90 42 36 5D F8 67 14"
+        },
+        {
+          "line": 77,
+          "timestamp": "19:25:32.044",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 D2 00 00 00 04 06 A2 78 33 34 01 46"
+        },
+        {
+          "line": 79,
+          "timestamp": "19:25:32.044",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 D2 00 00 00 04 06 A2 78 33 34 01 46"
+        },
+        {
+          "line": 81,
+          "timestamp": "19:25:32.045",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 D2 00 00 00 04 06 A2 78 33 34 01 46"
+        },
+        {
+          "line": 83,
+          "timestamp": "19:25:32.045",
+          "direction": "TX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "F6 00 00 00 3F AF 97 2D 00 01 61 D2 00 00 00 04 06 A2 78 33 34 01 46"
+        }
+      ]
+    },
+    {
+      "id": 7273412553,
+      "source_url": "https://github.com/laberning/home_io_control/issues/57#issuecomment-7273412553",
+      "created_at": "2026-11-30T08:50:36Z",
+      "body_sha256": "94d5228e8420a44c6a996d4fded2ab14e294dc90c51a80eabfb9bd50c54b6483",
+      "assessment": "DSL MK04 solar movement and battery application log. Reported position and battery are observations; neither authenticated status nor electrical battery calibration is inferred.",
+      "observations": [
+        {
+          "line": 6,
+          "timestamp": "08:36:27.078",
+          "direction": "TX",
+          "length": 15,
+          "frequency_hz": 868950000,
+          "command": "EXECUTE",
+          "hex": "4E 20 63 E3 13 09 45 67 00 01 63 C8 00 00 00"
+        },
+        {
+          "line": 9,
+          "timestamp": "08:36:27.090",
+          "direction": "RX",
+          "length": 15,
+          "frequency_hz": 868950000,
+          "command": "CHALLENGE_REQ",
+          "header_hex": "0E 00 09 45 67 63 E3 13 3C",
+          "masked_bytes": 6
+        },
+        {
+          "line": 10,
+          "timestamp": "08:36:27.090",
+          "direction": "TX",
+          "length": 15,
+          "frequency_hz": 868950000,
+          "command": "CHALLENGE_RESP",
+          "header_hex": "0E 20 63 E3 13 09 45 67 3D",
+          "masked_bytes": 6
+        },
+        {
+          "line": 13,
+          "timestamp": "08:36:27.090",
+          "direction": "RX",
+          "length": 15,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "8E 00 09 45 67 63 E3 13 04 04 60 00 00 00 00"
+        },
+        {
+          "line": 17,
+          "application_log": "[08:36:27.090][I][home_io_control:456]: Device 63E313: position=0% target=0% moving battery=full [predicted: target=100%]"
+        },
+        {
+          "line": 34,
+          "timestamp": "08:36:30.153",
+          "direction": "TX",
+          "length": 12,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE",
+          "hex": "4B 20 63 E3 13 09 45 67 03 03 00 00"
+        },
+        {
+          "line": 37,
+          "timestamp": "08:36:30.153",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "96 00 09 45 67 63 E3 13 04 04 60 C8 00 1B 67 00 10 09 45 67 01 00 00"
+        },
+        {
+          "line": 40,
+          "application_log": "[08:36:30.153][I][home_io_control:456]: Device 63E313: position=14% target=100% moving battery=full"
+        },
+        {
+          "line": 54,
+          "timestamp": "08:36:33.221",
+          "direction": "TX",
+          "length": 12,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE",
+          "hex": "4B 20 63 E3 13 09 45 67 03 03 00 00"
+        },
+        {
+          "line": 57,
+          "timestamp": "08:36:33.221",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "96 00 09 45 67 63 E3 13 04 04 60 C8 00 3D 3E 00 0D 09 45 67 01 00 00"
+        },
+        {
+          "line": 60,
+          "application_log": "[08:36:33.221][I][home_io_control:456]: Device 63E313: position=31% target=100% moving battery=full"
+        },
+        {
+          "line": 73,
+          "timestamp": "08:36:36.233",
+          "direction": "TX",
+          "length": 12,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE",
+          "hex": "4B 20 63 E3 13 09 45 67 03 03 00 00"
+        },
+        {
+          "line": 76,
+          "timestamp": "08:36:36.241",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "96 00 09 45 67 63 E3 13 04 04 60 C8 00 5F 15 00 0A 09 45 67 01 00 00"
+        },
+        {
+          "line": 79,
+          "application_log": "[08:36:36.295][I][home_io_control:456]: Device 63E313: position=48% target=100% moving battery=full"
+        },
+        {
+          "line": 92,
+          "timestamp": "08:36:39.293",
+          "direction": "TX",
+          "length": 12,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE",
+          "hex": "4B 20 63 E3 13 09 45 67 03 03 00 00"
+        },
+        {
+          "line": 95,
+          "timestamp": "08:36:39.304",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "96 00 09 45 67 63 E3 13 04 04 60 C8 00 80 EC 00 07 09 45 67 01 00 00"
+        },
+        {
+          "line": 98,
+          "application_log": "[08:36:39.306][I][home_io_control:456]: Device 63E313: position=64% target=100% moving battery=full"
+        },
+        {
+          "line": 111,
+          "timestamp": "08:36:42.349",
+          "direction": "TX",
+          "length": 12,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE",
+          "hex": "4B 20 63 E3 13 09 45 67 03 03 00 00"
+        },
+        {
+          "line": 114,
+          "timestamp": "08:36:42.355",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "96 00 09 45 67 63 E3 13 04 04 60 C8 00 A2 C3 00 04 09 45 67 01 00 00"
+        },
+        {
+          "line": 117,
+          "application_log": "[08:36:42.365][I][home_io_control:456]: Device 63E313: position=81% target=100% moving battery=full"
+        },
+        {
+          "line": 130,
+          "timestamp": "08:36:45.422",
+          "direction": "TX",
+          "length": 12,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE",
+          "hex": "4B 20 63 E3 13 09 45 67 03 03 00 00"
+        },
+        {
+          "line": 133,
+          "timestamp": "08:36:45.431",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "96 00 09 45 67 63 E3 13 04 04 60 C8 00 C3 3A 00 01 09 45 67 01 00 00"
+        },
+        {
+          "line": 136,
+          "application_log": "[08:36:45.431][I][home_io_control:456]: Device 63E313: position=98% target=100% moving battery=full"
+        },
+        {
+          "line": 148,
+          "timestamp": "08:36:47.979",
+          "direction": "TX",
+          "length": 12,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE",
+          "hex": "4B 20 63 E3 13 09 45 67 03 03 00 00"
+        },
+        {
+          "line": 151,
+          "timestamp": "08:36:47.986",
+          "direction": "RX",
+          "length": 23,
+          "frequency_hz": 868950000,
+          "command": "PRIVATE_RESP",
+          "hex": "96 00 09 45 67 63 E3 13 04 05 60 C8 00 C8 00 00 00 09 45 67 01 00 00"
+        },
+        {
+          "line": 154,
+          "application_log": "[08:36:47.993][I][home_io_control:456]: Device 63E313: position=100% target=100% stopped battery=full"
+        },
+        {
+          "line": 167,
+          "application_log": "The log seems to say battery full, whereas the sensor in HA says Normal. I have also tried adding the `sun_level_poll_interval: 30min` to the cover and this doesn't work for my covers."
+        }
+      ]
+    },
+    {
+      "id": 7286275649,
+      "source_url": "https://github.com/laberning/home_io_control/pull/268#issuecomment-7286275649",
+      "created_at": "2026-11-30T17:25:59Z",
+      "body_sha256": "a446745a35f351558e3f69f6bc129933dc1ae63ca86532e3056e2570ff4b1d5a",
+      "assessment": "Wireless and wired Smoove manual mode refused automatic priority. The transient issue clears on status; the runtime automation lock must persist. Wired normal priority was not exposed in DEBUG.",
+      "observations": [
+        {
+          "line": 1,
+          "application_log": "Thanks @laberning, the changes look good to me, the new name `automation_lock` included. I tested the branch on my hub (Heltec V3 / SX1262, DEBUG logging) today. The firmware was this branch merged with #273, so the re-send after a reboot was active too; I note below where that matters."
+        },
+        {
+          "line": 29,
+          "application_log": "[16:24:52.023][I][home_io_control.exchange:1139]: Try 1 ended: no matching final response for cmd=EXECUTE(0x00) within 500 ms"
+        },
+        {
+          "line": 30,
+          "application_log": "[16:24:52.824][I][home_io_control.exchange:710]: Try 1 accepted without a closing reply for cmd=EXECUTE(0x00): re-sent, the device normally confirms (final_rx_ignored=0 final_rx_failed=0)"
+        },
+        {
+          "line": 33,
+          "application_log": "[16:24:52.911][I][home_io_control:502]: Device C01: automation lock on"
+        },
+        {
+          "line": 41,
+          "application_log": "[16:25:15.501][I][home_io_control.exchange:1139]: Try 1 ended: no matching final response for cmd=EXECUTE(0x00) within 500 ms"
+        },
+        {
+          "line": 42,
+          "application_log": "[16:25:16.301][I][home_io_control.exchange:710]: Try 1 accepted without a closing reply for cmd=EXECUTE(0x00): re-sent, the device normally confirms (final_rx_ignored=0 final_rx_failed=0)"
+        },
+        {
+          "line": 65,
+          "application_log": "[16:25:15.501][I][home_io_control.exchange:1139]: Try 1 ended: no matching final response for cmd=EXECUTE(0x00) within 500 ms"
+        },
+        {
+          "line": 66,
+          "application_log": "[16:25:16.301][I][home_io_control.exchange:710]: Try 1 accepted without a closing reply for cmd=EXECUTE(0x00): re-sent, the device normally confirms (final_rx_ignored=0 final_rx_failed=0)"
+        },
+        {
+          "line": 91,
+          "application_log": "[16:26:02.320][I][home_io_control:502]: Device C01: automation lock off"
+        },
+        {
+          "line": 111,
+          "application_log": "[16:28:35.715][I][home_io_control:502]: Device C05: automation lock on"
+        },
+        {
+          "line": 121,
+          "application_log": "[16:28:42.391][I][home_io_control:502]: Device C05: automation lock off"
+        },
+        {
+          "line": 142,
+          "application_log": "[16:30:37.976][I][home_io_control:502]: Device C05: automation lock off"
+        }
+      ]
+    },
+    {
+      "id": 7287047408,
+      "source_url": "https://github.com/laberning/home_io_control/pull/268#issuecomment-7287047408",
+      "created_at": "2026-11-30T17:55:21Z",
+      "body_sha256": "e9eafdb1758d999c4e4cfcb5327cf3ae37c5fa827324e193f14860c832a27e5b",
+      "assessment": "Maintainer confirms wireless refusal and distinguishes transient diagnostic from automation lock. Two first copies unanswered are a small sample.",
+      "observations": []
+    },
+    {
+      "id": 7286276720,
+      "source_url": "https://github.com/laberning/home_io_control/pull/273#issuecomment-7286276720",
+      "created_at": "2026-11-30T17:26:02Z",
+      "body_sha256": "2b1519868c6d56c2abe0d27fcd3e1248f8d750addcbcfd72cd26fcfd52ee03fa",
+      "assessment": "Retry bookkeeping fixed upstream; six-command incident inferred from home automation history, subsequent eleven-command burst confirmed first try. Recovery of the original incident is not demonstrated.",
+      "observations": [
+        {
+          "line": 5,
+          "application_log": "1. `left_execute_unanswered` is now set only when the exchange actually sent its EXECUTE again (`DebugInfo::execute_resent`) and the re-send went unanswered too. A favourite, a vent command, or a re-send skipped because it did not fit the budget marks nothing. New test `HubOperations.UnconfirmedFavoriteDoesNotMarkAnUnknownDevice`, which also checks that the next movement still gets its re-send."
+        },
+        {
+          "line": 72,
+          "application_log": "[16:21:52.746][I][home_io_control:502]: Device C01: automation lock off"
+        },
+        {
+          "line": 76,
+          "application_log": "[16:21:52.875][I][home_io_control:502]: Device C02: automation lock off"
+        },
+        {
+          "line": 80,
+          "application_log": "[16:21:52.992][I][home_io_control:502]: Device C03: automation lock off"
+        },
+        {
+          "line": 84,
+          "application_log": "[16:21:53.111][I][home_io_control:502]: Device C04: automation lock off"
+        },
+        {
+          "line": 88,
+          "application_log": "[16:21:53.228][I][home_io_control:502]: Device C05: automation lock off"
+        },
+        {
+          "line": 92,
+          "application_log": "[16:21:53.351][I][home_io_control:502]: Device C06: automation lock off"
+        },
+        {
+          "line": 96,
+          "application_log": "[16:21:53.467][I][home_io_control:502]: Device C07: automation lock off"
+        },
+        {
+          "line": 100,
+          "application_log": "[16:21:53.578][I][home_io_control:502]: Device C08: automation lock off"
+        },
+        {
+          "line": 104,
+          "application_log": "[16:21:53.682][I][home_io_control:502]: Device C09: automation lock off"
+        },
+        {
+          "line": 108,
+          "application_log": "[16:21:53.787][I][home_io_control:502]: Device C10: automation lock off"
+        },
+        {
+          "line": 132,
+          "application_log": "[16:24:52.023][I][home_io_control.exchange:1139]: Try 1 ended: no matching final response for cmd=EXECUTE(0x00) within 500 ms"
+        },
+        {
+          "line": 133,
+          "application_log": "[16:24:52.824][I][home_io_control.exchange:710]: Try 1 accepted without a closing reply for cmd=EXECUTE(0x00): re-sent, the device normally confirms (final_rx_ignored=0 final_rx_failed=0)"
+        },
+        {
+          "line": 135,
+          "application_log": "[16:24:52.911][I][home_io_control:502]: Device C01: automation lock on"
+        },
+        {
+          "line": 138,
+          "application_log": "[16:25:15.501][I][home_io_control.exchange:1139]: Try 1 ended: no matching final response for cmd=EXECUTE(0x00) within 500 ms"
+        },
+        {
+          "line": 139,
+          "application_log": "[16:25:16.301][I][home_io_control.exchange:710]: Try 1 accepted without a closing reply for cmd=EXECUTE(0x00): re-sent, the device normally confirms (final_rx_ignored=0 final_rx_failed=0)"
+        },
+        {
+          "line": 148,
+          "application_log": "[16:26:02.320][I][home_io_control:502]: Device C01: automation lock off"
+        },
+        {
+          "line": 151,
+          "application_log": "[16:28:35.715][I][home_io_control:502]: Device C05: automation lock on"
+        },
+        {
+          "line": 152,
+          "application_log": "[16:28:42.391][I][home_io_control:502]: Device C05: automation lock off"
+        },
+        {
+          "line": 153,
+          "application_log": "[16:29:38.581][I][home_io_control:502]: Device C05: automation lock on"
+        },
+        {
+          "line": 157,
+          "application_log": "[16:30:37.976][I][home_io_control:502]: Device C05: automation lock off"
+        }
+      ]
+    }
+  ]
+}
