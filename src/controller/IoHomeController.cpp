@@ -23,6 +23,9 @@
 
 #ifdef ESP32
 #include <Arduino.h>
+#if defined(BOARD_HAS_PSRAM) && !defined(TEST_NATIVE)
+#include <esp_memory_utils.h>
+#endif
 #else
 #ifdef TEST_NATIVE
 static unsigned long millis() { return ioHomeTestMillis(); }
@@ -1489,7 +1492,15 @@ void IoHomeController::init()
 {
 #if IOHC_TWO_WAY_TRACE_HEAP
     if (!mTwoWayTraceHeap && !mTwoWayTraceCount) {
-        mTwoWayTraceHeap.reset(new (std::nothrow) TwoWayTracePoint[kTwoWayTraceCapacity]);
+        #if defined(ESP32) && defined(BOARD_HAS_PSRAM) && !defined(OPENKNX_DISABLE_PSRAM) && !defined(TEST_NATIVE)
+        mTwoWayTraceHeap=ioHomeAllocateDiagnosticArray<TwoWayTracePoint,kTwoWayTraceCapacity>(ps_malloc);
+        if(mTwoWayTraceHeap)
+            logInfoP("2W trace storage=%s entries=%u bytes=%u",
+                esp_ptr_external_ram(mTwoWayTraceHeap.get())?"psram":"internal_heap",
+                unsigned(kTwoWayTraceCapacity),unsigned(sizeof(TwoWayTracePoint)*kTwoWayTraceCapacity));
+#else
+        mTwoWayTraceHeap=ioHomeAllocateDiagnosticArray<TwoWayTracePoint,kTwoWayTraceCapacity>(nullptr);
+#endif
         if (!mTwoWayTraceHeap)
             logInfoP("2W trace allocation failed; retaining the latest event only");
     }

@@ -1,4 +1,5 @@
 #include "../protocol/IoHomeFavorite.h"
+#include "../protocol/IoHomeDiagnosticArray.h"
 #include "../protocol/IoHomeAutomationLock.h"
 #include "../protocol/IoHomeSensorSubscription.h"
 #include "../protocol/IoHomeForeignActivity.h"
@@ -1522,7 +1523,7 @@ private:
   IoHomeCollisionEvidence mCollisionFirst{};
   IoHomeVerificationEvidence mVerification{};
 #if IOHC_TWO_WAY_TRACE_HEAP
-  std::unique_ptr<TwoWayTracePoint[]> mTwoWayTraceHeap;
+  IoHomeDiagnosticArray<TwoWayTracePoint,kTwoWayTraceCapacity> mTwoWayTraceHeap;
   TwoWayTracePoint mTwoWayTrace[1]{};
 #else
   TwoWayTracePoint mTwoWayTrace[kTwoWayTraceCapacity]{};

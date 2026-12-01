@@ -25950,3 +25950,32 @@ TEST(controller_estimated_stop_requires_live_generation_but_explicit_stop_does_n
         ASSERT_EQ(c.radio().testTransmitCount()>0,variant==1||variant==2);
     }
 }
+
+namespace {
+unsigned diagnosticPreferredCalls=0,diagnosticFallbackCalls=0,diagnosticConstructed=0,diagnosticDestroyed=0;
+bool diagnosticPreferredFail=false,diagnosticFallbackFail=false;
+std::size_t diagnosticRequestedBytes=0;
+struct DiagnosticAllocationProbe {
+    uint32_t marker=0x12345678;
+    DiagnosticAllocationProbe()noexcept{++diagnosticConstructed;}
+    ~DiagnosticAllocationProbe(){++diagnosticDestroyed;}
+};
+void *diagnosticPreferred(std::size_t bytes){++diagnosticPreferredCalls;diagnosticRequestedBytes=bytes;return diagnosticPreferredFail?nullptr:std::malloc(bytes);}
+void *diagnosticFallback(std::size_t bytes){++diagnosticFallbackCalls;diagnosticRequestedBytes=bytes;return diagnosticFallbackFail?nullptr:std::malloc(bytes);}
+}
+TEST(protocol_diagnostic_array_prefers_external_falls_back_and_owns_constructed_objects) {
+    for(uint8_t scenario:{0,1,2,3}) {
+        diagnosticPreferredCalls=diagnosticFallbackCalls=diagnosticConstructed=diagnosticDestroyed=0;
+        diagnosticPreferredFail=scenario>0;diagnosticFallbackFail=scenario==2;
+        {
+            auto array=ioHomeAllocateDiagnosticArray<DiagnosticAllocationProbe,24>(scenario==3?nullptr:diagnosticPreferred,diagnosticFallback);
+            ASSERT_EQ(bool(array),scenario!=2);ASSERT_EQ(diagnosticRequestedBytes,24*sizeof(DiagnosticAllocationProbe));
+            ASSERT_EQ(diagnosticPreferredCalls,scenario==3?0U:1U);ASSERT_EQ(diagnosticFallbackCalls,scenario?1U:0U);
+            if(array) {
+                ASSERT_EQ(diagnosticConstructed,24U);ASSERT_EQ(array[23].marker,0x12345678U);
+                auto moved=std::move(array);ASSERT_TRUE(!array);ASSERT_TRUE(bool(moved));
+            }
+        }
+        ASSERT_EQ(diagnosticDestroyed,diagnosticConstructed);
+    }
+}
