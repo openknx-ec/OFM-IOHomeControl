@@ -58,6 +58,9 @@ public:
   void printLimitationStatus();
   void updateLimitationStatus();
   void updateManualMode();
+  void updateAutomationLock();
+  void processAutomaticPosition(GroupObject &ko);
+  bool mAutomationPublished=false,mAutomationValid=false,mAutomationValue=false,mAutomationValidityPublished=false;
   bool mManualPublished=false,mManualValid=false,mManualValue=false,mManualValidityPublished=false;
   void processInputKo(uint8_t iIoIndex, GroupObject &iKo);
   bool restoreLastKnownStateAfterStartup();

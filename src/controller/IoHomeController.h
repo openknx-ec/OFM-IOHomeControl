@@ -1,3 +1,4 @@
+#include "../protocol/IoHomeAutomationLock.h"
 #include "../protocol/IoHomeSensorSubscription.h"
 #include "../protocol/IoHomeForeignActivity.h"
 #include "../protocol/IoHomeManagementCodecs.h"
@@ -212,6 +213,7 @@ struct IoHomeQueueEntry
   uint8_t productActivation[10];
   uint8_t productActivationLength;
   uint8_t productActivationFamily;
+  bool automaticPosition=false;
   bool twoWayProfileBoundExecute=false;                 // frozen profile-qualified expert execution
   bool twoWayMovementFp;                       // MP movement with the selected speed FP
   bool twoWayFp;                               // profile-selected functional parameter
@@ -1258,6 +1260,13 @@ public:
   const IoHomeCollisionEvidence &collisionFirst() const {return mCollisionFirst;}
   bool twoWayIdentityCollision() const { return mIdentityCollisionNode == mOwnNodeId && mOwnNodeId != 0; }
 
+  bool sendAutomaticPosition(IoHomecontrolChannel *channel,uint8_t percent);
+  IoHomeAutomationLock automationLock(uint8_t channel) const;
+  struct AutomationEvidence {
+    IoHomeAutomationLock state=IoHomeAutomationLock::Unknown;
+    uint32_t node=0,revision=0;
+    uint8_t key[16]{};
+  };
   struct OneWayModeEvidence {
     IoHomeOneWayMode mode=IoHomeOneWayMode::None;
     uint32_t node=0,revision=0,sender=0;
@@ -1706,6 +1715,7 @@ private:
   ResponseTimingSample mLastResponseTimingSample{};
   DiagnosticFpSample mLastDiagnosticFpSample{};
   OneWayModeEvidence mOneWayModes[16]{};
+  AutomationEvidence mAutomationLocks[16]{};
   bool mTrustRxPosition = true; // false while dispatching an immediate Execute reply
 
   // Passive UNKNOWN_86 (0x86) observation. No semantics are assumed; only the

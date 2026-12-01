@@ -405,6 +405,7 @@ void IoHomecontrolChannel::loop()
 
     updateLimitationStatus();
     updateManualMode();
+    updateAutomationLock();
     updateBatteryKo();
     updateProfileParameterValidity();
     publishProductState();
@@ -3165,5 +3166,32 @@ void IoHomecontrolChannel::updateManualMode() {
     if(!mManualPublished||manual!=mManualValue)
         knx.getGroupObject(MAN_KoCalcNumber(MAN_KocManual)).value(manual,Dpt(1,2));
     mManualPublished=true;mManualValue=manual;mManualValid=true;
+#endif
+}
+
+void IoHomecontrolChannel::processAutomaticPosition(GroupObject &ko) {
+#ifdef ParamAUT_cEnabled
+    if(!knx.configured()||!ParamAUT_cEnabled||!isOperational()||!ParamIOHC_cActive||ParamIOHC_cSuspend||mLocked)return;
+    uint8_t percent=ko.value(DPT_Scaling);if(percent>100)return;
+    if(ParamIOHC_cInvertDir)percent=100-percent;
+    const auto *profile=getEffectiveProfileDescriptor();
+    if(profile&&profile->mpPolarity==ParameterPolarity::Reversed)percent=100-percent;
+    mController.sendAutomaticPosition(this,percent);
+#else
+    (void)ko;
+#endif
+}
+void IoHomecontrolChannel::updateAutomationLock() {
+#ifdef ParamAUT_cEnabled
+    const auto state=mController.automationLock(_channelIndex);
+    const bool valid=ParamAUT_cEnabled&&isOperational()&&ParamIOHC_cActive&&!ParamIOHC_cSuspend&&state!=IoHomeAutomationLock::Unknown;
+    if(ParamAUT_cEnabled&&(!mAutomationValidityPublished||valid!=mAutomationValid)) {
+        knx.getGroupObject(AUT_KoCalcNumber(AUT_KocValid)).value(valid,Dpt(1,2));mAutomationValidityPublished=true;
+    }
+    if(!valid){mAutomationPublished=false;mAutomationValid=false;return;}
+    const bool locked=state==IoHomeAutomationLock::Locked;
+    if(!mAutomationPublished||locked!=mAutomationValue)
+        knx.getGroupObject(AUT_KoCalcNumber(AUT_KocLocked)).value(locked,Dpt(1,2));
+    mAutomationPublished=true;mAutomationValue=locked;mAutomationValid=true;
 #endif
 }

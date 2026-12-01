@@ -2595,6 +2595,16 @@ void IoHomecontrol::processInputKo(GroupObject &iKo)
         return;
     }
 
+#ifdef MAN_KoBlockOffset
+    if(MAN_KoCalcChannel(lAsap)>=0)return;
+#endif
+#ifdef AUT_KoBlockOffset
+    const int8_t automaticChannel=AUT_KoCalcChannel(lAsap);
+    if(automaticChannel>=0&&automaticChannel<mNumChannels&&mChannels[automaticChannel]) {
+        if((lAsap-AUT_KoBlockOffset)%AUT_KoBlockSize==AUT_KocPosition)mChannels[automaticChannel]->processAutomaticPosition(iKo);
+        return;
+    }
+#endif
 #ifdef LIM_KoBlockOffset
     if(LIM_KoCalcChannel(lAsap)>=0) {logDebugP("Limitation KO is output-only; input ignored");return;}
 #endif
@@ -5501,6 +5511,18 @@ bool IoHomecontrol::processCommand(const std::string iCmd, bool iDebugKo)
             channel>=1&&channel<=mNumChannels&&node<=0xFFFFFF&&counter<=UINT16_MAX&&!strcmp(confirmation,"confirm");
         logInfoP("1W counter resync: %s; forward-only local administration, no RF TX or enrollment, peer acceptance unknown",
             valid&&mController.resyncOneWayCounter(channel-1,node,counter,true)?"durably reserved":"rejected");return true;
+    }
+    if(lSub.rfind("automatic position ",0)==0) {
+        unsigned channel=0,percent=0;char extra=0;
+        const bool valid=sscanf(lSub.c_str(),"automatic position %u %u %c",&channel,&percent,&extra)==2&&channel>=1&&channel<=mNumChannels&&percent<=100;
+        logInfoP("Automatic position: queued=%u (wire closed percent, level 7; no priority escalation)",
+            valid&&mController.sendAutomaticPosition(mChannels[channel-1],percent));return true;
+    }
+    if(lSub.rfind("automatic status ",0)==0) {
+        unsigned channel=0;char extra=0;
+        if(sscanf(lSub.c_str(),"automatic status %u %c",&channel,&extra)==1&&channel>=1&&channel<=mNumChannels)
+            logInfoP("Automation lock=%u (0 unknown, 1 free, 2 locked; physical cause unknown)",unsigned(mController.automationLock(channel-1)));
+        return true;
     }
     if (lSub == "1wrecovery status")
     {

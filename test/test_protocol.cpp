@@ -25662,3 +25662,48 @@ TEST(controller_smoove_mode_requires_link_key_and_fresh_sequence) {
     ++f.data[10];sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::Auto);
     ch.invalidateProductContext();ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::None);
 }
+
+TEST(protocol_automation_lock_all_prior_states_preserve_unconfirmed_and_nonpriority_errors) {
+    using L=IoHomeAutomationLock;using R=IoHomeCommandExchangeResult;
+    for(auto prior:{L::Unknown,L::Free,L::Locked}) {
+        ASSERT_EQ(ioHomeAutomationAfterAnswer(prior,R::Completed,0,true),L::Free);
+        ASSERT_EQ(ioHomeAutomationAfterAnswer(prior,R::Completed,0,false),prior);
+        for(uint8_t code:{0x38,0x06})ASSERT_EQ(ioHomeAutomationAfterAnswer(prior,R::ExplicitlyRejected,code,false),L::Locked);
+        for(auto result:{R::AuthenticatedUnconfirmed,R::Unknown,R::SessionExhausted,R::MediaAccessFailed})
+            ASSERT_EQ(ioHomeAutomationAfterAnswer(prior,result,0x38,true),prior);
+        ASSERT_EQ(ioHomeAutomationAfterAnswer(prior,R::ExplicitlyRejected,0x05,false),prior);
+        ASSERT_EQ(ioHomeAutomationAfterMode(prior,IoHomeOneWayMode::Unknown),prior);
+        ASSERT_EQ(ioHomeAutomationAfterMode(prior,IoHomeOneWayMode::Manual),L::Locked);
+        ASSERT_EQ(ioHomeAutomationAfterMode(prior,IoHomeOneWayMode::Auto),L::Free);
+    }
+}
+TEST(controller_automatic_command_keeps_other_acei_bits_and_rejects_without_escalation) {
+    const uint8_t key[16]={1};IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;
+    initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+    IoHomeProtocolIdentity id;id.valid=true;id.nodeClass=IoHomeNodeClass::Actuator;id.profile=2;id.subProfile=0;
+    ch.onProtocolIdentity(0x654321,id);
+    ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Unknown);
+    ASSERT_TRUE(c.sendAutomaticPosition(&ch,50));IoHomeFrame tx;ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));
+    ASSERT_EQ(tx.data[1],(ch.getConfigured2WAcei()&0x1F)|0xE0);
+    IoHomeFrame refusal;const uint8_t priority[]={0x38};buildSimpleResponseFrame(refusal,0x123456,0x654321,IoHomeCommand::ErrorResponse,priority,1);
+    ASSERT_TRUE(queueControllerResponse(c,refusal));ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Locked);
+    const auto sent=c.radio().testTransmitCount();for(unsigned i=0;i<100;++i){ioHomeTestAdvanceMillis(50);c.loop();}
+    ASSERT_EQ(c.radio().testTransmitCount(),sent);
+    ASSERT_TRUE(c.sendCommand(0x654321,key,IoHomeCommand::Execute,20));ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));
+    ASSERT_EQ(tx.data[1],ch.getConfigured2WAcei());ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Locked);
+    ch.invalidateProductContext();ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Unknown);
+}
+
+TEST(controller_automatic_challenge_without_close_never_clears_lock) {
+    const uint8_t key[16]={1},nonce[6]={1,2,3,4,5,6};
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+    IoHomeProtocolIdentity id;id.valid=true;id.nodeClass=IoHomeNodeClass::Actuator;id.profile=2;ch.onProtocolIdentity(0x654321,id);
+    ASSERT_TRUE(c.sendAutomaticPosition(&ch,50));IoHomeFrame tx;ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));
+    IoHomeFrame refusal;const uint8_t code[]={0x38};buildSimpleResponseFrame(refusal,0x123456,0x654321,IoHomeCommand::ErrorResponse,code,1);
+    ASSERT_TRUE(queueControllerResponse(c,refusal));ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Locked);
+    ASSERT_TRUE(c.sendAutomaticPosition(&ch,20));ASSERT_TRUE(transmitQueuedControllerFrame(c,tx));
+    IoHomeFrame challenge;buildPairChallengeRequestFrame(challenge,0x123456,0x654321,nonce);
+    ASSERT_TRUE(queueControllerResponse(c,challenge));
+    for(unsigned i=0;i<1000;++i){ioHomeTestAdvanceMillis(50);c.loop();}
+    ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Locked);
+}

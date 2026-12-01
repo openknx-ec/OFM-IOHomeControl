@@ -3857,6 +3857,27 @@ bool IoHomeController::cancelGetKeyOfNode()
     return true;
 }
 
+bool IoHomeController::sendAutomaticPosition(IoHomecontrolChannel *channel,uint8_t percent) {
+    if(!channel||!channel->isPaired()||channel->is1W()||percent>100||!channel->allowsActuatorControls()||
+       !channel->productContextRevision()||channelIndexFor(channel)>=16)return false;
+    const auto *profile=channel->getEffectiveProfileDescriptor();
+    if(!profile||!ioHomeIsPositionSemantic(ioHomeParameterSemantic(profile,0))||
+       !ioHomeGarageCommandAllowed(profile,channel->garageEndpointsOnly(),percent)||
+       ((profile->capabilityFlags&IoHomeCapabilityBinaryOnly)&&percent!=0&&percent!=100))return false;
+    IoHomeQueueEntry entry{};entry.destNodeId=channel->getNodeId();entry.encKey=channel->getEncryptionKey();
+    entry.command=IoHomeCommand::Execute;entry.param=percent;entry.param2=0xFF;entry.param3=0xFF;
+    entry.sourceChannelIndex=channelIndexFor(channel);entry.productContextRevision=channel->productContextRevision();
+    std::memcpy(entry.managementKey,entry.encKey,16);entry.automaticPosition=true;entry.twoWayTxFreqIdx=frequencyIndexForHz(kNormal2WTxFreqHz);entry.active=true;
+    return queuePush(entry);
+}
+IoHomeAutomationLock IoHomeController::automationLock(uint8_t channel) const {
+    if(channel>=16)return IoHomeAutomationLock::Unknown;
+    const auto &e=mAutomationLocks[channel];
+    const auto current=sampleIdentityMatches(channel,e.node,e.key,e.revision)?e.state:IoHomeAutomationLock::Unknown;
+    // Fresh authenticated linked switch evidence can establish lock, never an unknown raw state.
+    return ioHomeAutomationAfterMode(current,linkedOneWayMode(channel));
+}
+
 bool IoHomeController::sendProfileMovementCommand(uint32_t node,const uint8_t *key,uint8_t position,uint8_t speedIndex,uint16_t raw)
 {
     auto *channel=channelForNode(node);
@@ -8977,7 +8998,7 @@ void IoHomeController::processIdle()
 
 void IoHomeController::processTxPending()
 {
-    if(mCurrentCmd.twoWayProfileBoundExecute&&!sampleIdentityMatches(mCurrentCmd.sourceChannelIndex,mCurrentCmd.destNodeId,mCurrentCmd.managementKey,mCurrentCmd.productContextRevision)) {
+    if((mCurrentCmd.twoWayProfileBoundExecute||mCurrentCmd.automaticPosition)&&!sampleIdentityMatches(mCurrentCmd.sourceChannelIndex,mCurrentCmd.destNodeId,mCurrentCmd.managementKey,mCurrentCmd.productContextRevision)) {
         notifyCommandExchangeResult(mCurrentCmd,IoHomeCommandExchangeResult::FailedBeforeAuthentication);
         mCurrentCmd.active=false;mState=ControllerState::Idle;return;
     }
@@ -9544,6 +9565,13 @@ void IoHomeController::processWaitResponse()
 
 void IoHomeController::processResponse()
 {
+    if(mCurrentCmd.automaticPosition&&(
+       uint32_t(millis()-mStateTimer)>=mResponseTimeoutMs||
+       uint32_t(millis()-mExchangeStartMs)>=mCurrentCmd.sessionPolicy.totalBudgetMs||
+       mLastResponseFreqIdx!=mCurrentCmd.twoWayTxFreqIdx||(mRxFrame.ctrlByte0&IOHC_CTRL0_MODE_1W))) {
+        mState=ControllerState::WaitResponse;return;
+    }
+
     if(mCurrentCmd.twoWayProfileBoundExecute&&!sampleIdentityMatches(mCurrentCmd.sourceChannelIndex,mCurrentCmd.destNodeId,mCurrentCmd.managementKey,mCurrentCmd.productContextRevision)) {
         notifyCommandExchangeResult(mCurrentCmd,IoHomeCommandExchangeResult::FailedBeforeAuthentication);
         mCurrentCmd.active=false;mState=ControllerState::Idle;return;
@@ -9996,6 +10024,17 @@ void IoHomeController::processResponse()
         (mRxFrame.ctrlByte0 & IOHC_CTRL0_START) == 0 &&
         mSawChallenge && mWaitingFinalResponse;
     const bool lExplicitFailure = disposition == IoHomeResponseDisposition::Rejected;
+    if(lCompletedCmd.automaticPosition&&lCompletedCmd.sourceChannelIndex<16&&
+       sampleIdentityMatches(lCompletedCmd.sourceChannelIndex,lCompletedCmd.destNodeId,lCompletedCmd.managementKey,lCompletedCmd.productContextRevision)) {
+        auto &e=mAutomationLocks[lCompletedCmd.sourceChannelIndex];
+        const auto previous=automationLock(lCompletedCmd.sourceChannelIndex);
+        e.state=ioHomeAutomationAfterAnswer(previous,lExplicitFailure?IoHomeCommandExchangeResult::ExplicitlyRejected:
+            IoHomeCommandExchangeResult::Completed,mRxFrame.dataLen?mRxFrame.data[0]:0,mSawChallenge&&mAuthResponseSent);
+        e.node=lCompletedCmd.destNodeId;e.revision=lCompletedCmd.productContextRevision;std::memcpy(e.key,lCompletedCmd.managementKey,16);
+        // A later correlated answer supersedes earlier switch evidence; the physical cause stays unknown.
+        if(e.state!=previous)mOneWayModes[lCompletedCmd.sourceChannelIndex]={};
+    }
+
     if (lExplicitFailure)
         notifyTrackedStatusPollFailure(mModule,lCompletedCmd,mSawChallenge || mAuthResponseSent);
     const bool lPreviousTrustRxPosition = mTrustRxPosition;
@@ -12647,7 +12686,7 @@ void IoHomeController::updateCurrentFrequencyIndex(uint32_t iFrequencyHz)
 
 bool IoHomeController::buildTxFrame(const IoHomeQueueEntry &iEntry)
 {
-    if(iEntry.twoWayProfileBoundExecute&&!sampleIdentityMatches(iEntry.sourceChannelIndex,iEntry.destNodeId,iEntry.managementKey,iEntry.productContextRevision))return false;
+    if((iEntry.twoWayProfileBoundExecute||iEntry.automaticPosition)&&!sampleIdentityMatches(iEntry.sourceChannelIndex,iEntry.destNodeId,iEntry.managementKey,iEntry.productContextRevision))return false;
     if(!managementIdentityMatches(iEntry)||!heatingContextMatches(iEntry))return false;
     if(iEntry.atlanticToken && (!atlanticContextMatches()||mAtlantic.status.session!=iEntry.atlanticToken||
         mAtlantic.status.stage!=AtlanticStage::Probing))return false;
@@ -12843,9 +12882,8 @@ bool IoHomeController::buildTxFrame(const IoHomeQueueEntry &iEntry)
         }
         else
         {
-            const uint8_t lTwoWayAcei = lTargetCh
-                                             ? lTargetCh->getConfigured2WAcei()
-                                             : IOHC_ACEI_DEFAULT;
+            const uint8_t configuredAcei=lTargetCh?lTargetCh->getConfigured2WAcei():IOHC_ACEI_DEFAULT;
+            const uint8_t lTwoWayAcei=iEntry.automaticPosition?(configuredAcei&0x1FU)|0xE0U:configuredAcei;
             // 2W Execute: challenge-response authentication. Keep the
             // payload bytes in the central reference-template builders above.
             if(iEntry.registerReadToken){if(!atlanticRegisterContextMatches(iEntry)||iEntry.heatingLength!=6)return false;std::memcpy(mTxFrame.data,iEntry.heatingData,6);mTxFrame.dataLen=6;}
