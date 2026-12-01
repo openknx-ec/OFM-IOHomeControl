@@ -1715,8 +1715,8 @@ private:
   bool mExchangeAuthTxEndValid = false;
   ResponseTimingSample mLastResponseTimingSample{};
   DiagnosticFpSample mLastDiagnosticFpSample{};
-  OneWayModeEvidence mOneWayModes[16]{};
-  AutomationEvidence mAutomationLocks[16]{};
+  std::unique_ptr<OneWayModeEvidence[]> mOneWayModes;
+  std::unique_ptr<AutomationEvidence[]> mAutomationLocks;
   bool mTrustRxPosition = true; // false while dispatching an immediate Execute reply
 
   // Passive UNKNOWN_86 (0x86) observation. No semantics are assumed; only the

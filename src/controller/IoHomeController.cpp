@@ -3881,8 +3881,7 @@ bool IoHomeController::sendAutomaticPosition(IoHomecontrolChannel *channel,uint8
 }
 IoHomeAutomationLock IoHomeController::automationLock(uint8_t channel) const {
     if(channel>=16)return IoHomeAutomationLock::Unknown;
-    const auto &e=mAutomationLocks[channel];
-    const auto current=sampleIdentityMatches(channel,e.node,e.key,e.revision)?e.state:IoHomeAutomationLock::Unknown;
+    const auto current=mAutomationLocks&&sampleIdentityMatches(channel,mAutomationLocks[channel].node,mAutomationLocks[channel].key,mAutomationLocks[channel].revision)?mAutomationLocks[channel].state:IoHomeAutomationLock::Unknown;
     // Fresh authenticated linked switch evidence can establish lock, never an unknown raw state.
     return ioHomeAutomationAfterMode(current,linkedOneWayMode(channel));
 }
@@ -10038,13 +10037,16 @@ void IoHomeController::processResponse()
     const bool lExplicitFailure = disposition == IoHomeResponseDisposition::Rejected;
     if(lCompletedCmd.automaticPosition&&lCompletedCmd.sourceChannelIndex<16&&
        sampleIdentityMatches(lCompletedCmd.sourceChannelIndex,lCompletedCmd.destNodeId,lCompletedCmd.managementKey,lCompletedCmd.productContextRevision)) {
+        if(!mAutomationLocks)mAutomationLocks.reset(new(std::nothrow) AutomationEvidence[16]{});
+        if(mAutomationLocks) {
         auto &e=mAutomationLocks[lCompletedCmd.sourceChannelIndex];
         const auto previous=automationLock(lCompletedCmd.sourceChannelIndex);
         e.state=ioHomeAutomationAfterAnswer(previous,lExplicitFailure?IoHomeCommandExchangeResult::ExplicitlyRejected:
             IoHomeCommandExchangeResult::Completed,mRxFrame.dataLen?mRxFrame.data[0]:0,mSawChallenge&&mAuthResponseSent);
         e.node=lCompletedCmd.destNodeId;e.revision=lCompletedCmd.productContextRevision;std::memcpy(e.key,lCompletedCmd.managementKey,16);
         // A later correlated answer supersedes earlier switch evidence; the physical cause stays unknown.
-        if(e.state!=previous)mOneWayModes[lCompletedCmd.sourceChannelIndex]={};
+        if(e.state!=previous&&mOneWayModes)mOneWayModes[lCompletedCmd.sourceChannelIndex]={};
+        }
     }
 
     if (lExplicitFailure)
@@ -13290,7 +13292,7 @@ bool IoHomeController::buildTxFrame(const IoHomeQueueEntry &iEntry)
 }
 
 IoHomeOneWayMode IoHomeController::linkedOneWayMode(uint8_t channel) const {
-    if(channel>=16||!mModule)return IoHomeOneWayMode::None;
+    if(channel>=16||!mModule||!mOneWayModes)return IoHomeOneWayMode::None;
     const auto &e=mOneWayModes[channel];
     const auto *sender=mModule->remoteMap().findRemote(e.sender);
     if(!sender||std::memcmp(sender->key,e.senderKey,16)||
@@ -13349,6 +13351,8 @@ void IoHomeController::dispatchRxFrame()
         uint8_t transcript[10]={uint8_t(IoHomeCommand::Execute)};std::memcpy(transcript+1,mRxFrame.data,9);
         if(!keyPresent||sequence<=remote->sequenceNum||
            !IoHomeCrypto::verifyHmac1W(transcript,sizeof(transcript),sequence,mRxFrame.hmac,remote->key))return;
+        if(!mOneWayModes)mOneWayModes.reset(new(std::nothrow) OneWayModeEvidence[16]{});
+        if(!mOneWayModes)return;
         remote->sequenceNum=sequence;
         for(uint8_t link=0;link<remote->linkCount;++link) {
             auto *channel=channelForNode(remote->linkedDevices[link]);const uint8_t index=channelIndexFor(channel);
