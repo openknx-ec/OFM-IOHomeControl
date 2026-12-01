@@ -38,6 +38,7 @@ harness=r'''#include <cassert>
 #include <cstdint>
 #include "protocol/IoHomeCommands.h"
 #include "protocol/IoHomeOptimisticPosition.h"
+#include "protocol/IoHomeOneWayEstimate.h"
 #include "protocol/IoHomeStatusPollRetry.h"
 #include "protocol/IoHomeRemainingTime.h"
 #include "protocol/IoHomePredictedEnd.h"
@@ -122,6 +123,9 @@ struct IoHomecontrolChannel {
  uint32_t mNodeId=0x123456,mStatusPollTimer=0,mPollTrackingDeadlineMs=0,mNextStatusPollMs=0;
  uint8_t mEncKey[16]{},mAuthPollFailures=0,mStatusPollFailures=0;
  IoHomeOptimisticPosition mOptimisticPosition;
+ IoHomeOneWayEstimate mOneWayEstimate;
+ bool oneWayEstimateEnabled()const{return false;}
+ bool isDimmableLight()const{return false;}
  uint32_t mTravelDurationMs=0,mTravelStartTime=0;
  float mCurrentPosition=0,mTargetPosition=0,mTravelStartPosition=0;
  unsigned publications=0;
@@ -138,7 +142,7 @@ struct IoHomecontrolChannel {
  void scheduleStatusPoll(unsigned){++polls;}
  uint32_t trackedDelay=500;unsigned defaultTrackedStatusPollDelayMs(){return trackedDelay;}
  void observe2WMovingStatus(bool);
- void onCommandExchangeResult(IoHomeCommand,uint8_t,IoHomeCommandExchangeResult);
+ void onCommandExchangeResult(IoHomeCommand,uint8_t,IoHomeCommandExchangeResult,uint32_t=0);
  void onUnanswered2WWake(uint32_t,uint32_t);
  TwoWayWakeBelief twoWayWakeBeliefAt(uint32_t,bool=false)const;
  bool twoWayLastHeardAgeAt(uint32_t,uint32_t&)const;

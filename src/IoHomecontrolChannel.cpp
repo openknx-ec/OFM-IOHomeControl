@@ -1317,7 +1317,7 @@ bool IoHomecontrolChannel::isOperational() const
 void IoHomecontrolChannel::setNodeId(uint32_t iNodeId)
 {
     if (mNodeId != (iNodeId & 0x00FFFFFF)) mOptimisticPosition={};
-    if(mNodeId!=(iNodeId&0x00FFFFFF)){mWindowMainOnly=false;clearStatusPollTracking();invalidateHeatingFeedback();clearLastDeviceEvent();}
+    if(mNodeId!=(iNodeId&0x00FFFFFF)){mConfirmsExecute=false;mLeftExecuteUnanswered=false;mWindowMainOnly=false;clearStatusPollTracking();invalidateHeatingFeedback();clearLastDeviceEvent();}
     mNodeId = iNodeId & 0x00FFFFFF; // 24-bit
     mPaired = (mNodeId != 0);
     mProductRuntime.bind(mNodeId,mEncKey);
@@ -1330,7 +1330,7 @@ uint32_t IoHomecontrolChannel::getNodeId() const
 
 void IoHomecontrolChannel::setEncryptionKey(const uint8_t *iKey)
 {
-    if (memcmp(mEncKey, iKey, 16)) {mWindowMainOnly=false;clearStatusPollTracking();mOptimisticPosition={};invalidateHeatingFeedback();clearLastDeviceEvent();}
+    if (memcmp(mEncKey, iKey, 16)) {mConfirmsExecute=false;mLeftExecuteUnanswered=false;mWindowMainOnly=false;clearStatusPollTracking();mOptimisticPosition={};invalidateHeatingFeedback();clearLastDeviceEvent();}
     memcpy(mEncKey, iKey, 16);
     mProductRuntime.bind(mNodeId,mEncKey);
 }
@@ -3273,7 +3273,7 @@ bool IoHomecontrolChannel::favoriteStoreQualified()const {
 #ifdef ParamFAV_cQualified
     const auto *profile=getEffectiveProfileDescriptor();
     return ParamFAV_cQualified&&mPaired&&!mIs1W&&allowsActuatorControls()&&mProtocolIdentity.valid&&
-        mProtocolIdentity.manufacturerId==2&&mProtocolIdentity.profile==2&&mProtocolIdentity.powerSaveMode==IoHomePowerMode::AlwaysAlive&&!effectiveLowPower2W()&&
+        mProtocolIdentity.ioAddress==mNodeId&&mProtocolIdentity.manufacturerId==2&&mProtocolIdentity.profile==2&&mProtocolIdentity.subProfile==0&&mProtocolIdentity.powerSaveMode==IoHomePowerMode::AlwaysAlive&&!effectiveLowPower2W()&&
         profile&&ioHomeIsPositionSemantic(profile->mp)&&!(profile->capabilityFlags&IoHomeCapabilityBinaryOnly)&&!garageEndpointsOnly();
 #else
     return false;
