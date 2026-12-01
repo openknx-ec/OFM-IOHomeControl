@@ -112,7 +112,7 @@ struct IoHomecontrolChannel {
  void onTargetPositionFeedback(float);
  bool mObservedPositiveRemaining=false,mTrustedPollMoving=false;uint8_t mMovingPollMisses=0,mPollTrackingReason=1;
  void startTravelEstimation(float){}
- bool mHas2WHeardEvidence=false,mHas2WMovingEvidence=false,mConfirmsExecute=false,mStopSettlePollPending=false;
+ bool mHas2WHeardEvidence=false,mHas2WMovingEvidence=false,mConfirmsExecute=false,mLeftExecuteUnanswered=false,mStopSettlePollPending=false;
  uint32_t mLast2WHeardMs=0,mLast2WMovingEvidenceMs=0,m2WMovingEvidenceGeneration=0;
  bool snapshot=true;unsigned restores=0,polls=0;
  bool mWindowMainOnly=false;

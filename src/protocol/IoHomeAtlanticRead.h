@@ -56,6 +56,9 @@ inline bool guelmaReadable(uint16_t reg) {
     }
 }
 struct Value {bool known=false,candidate=false;int64_t scaled=0;const char *unit="raw";};
+inline bool publishable(const Value &reading,const State &job) {
+    return reading.known&&!reading.candidate&&!job.crossRead&&job.action==Action::Read;
+}
 inline Value decode(Model model,const Sample &s) {
     if(s.result!=Result::Value)return {};
     if(model==Model::Calypso) {
@@ -71,8 +74,8 @@ inline Value decode(Model model,const Sample &s) {
     if(model==Model::HeaterWithLight) {
         // The detection switch and the raw occupancy are independent readings.
         if (s.length == 1 && s.data[0] <= 1) {
-            if (s.reg == 0x0101) return {true, false, s.data[0], "occupancy_detection_enabled"};
-            if (s.reg == 0x0110) return {true, false, s.data[0], "occupancy_detected"};
+            if (s.reg == 0x0101) return {true, true, s.data[0], "occupancy_detection_enabled"};
+            if (s.reg == 0x0110) return {true, true, s.data[0], "occupancy_detected"};
         }
         if(s.reg==0x144&&s.length==1&&s.data[0]<=1)return {true,true,s.data[0],"night_light_on_candidate"};
         if(s.reg==0x142&&s.length==2) {

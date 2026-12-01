@@ -24770,7 +24770,7 @@ TEST(protocol_hekla_light_registers_are_explicit_read_only_candidates)
     uint8_t write[6];ASSERT_EQ(IoHomeAdelis::write(0x144,1,write),0);ASSERT_EQ(IoHomeAdelis::write(0x142,50,write),0);
 }
 
-TEST(protocol_hekla_occupancy_decode_is_opt_in_and_independent)
+TEST(protocol_hekla_occupancy_stays_candidate_without_model_provenance)
 {
     using namespace IoHomeAtlanticRead;
     for (const uint16_t reg : {0x0101, 0x0110})
@@ -24784,6 +24784,10 @@ TEST(protocol_hekla_occupancy_decode_is_opt_in_and_independent)
             sample.data[0] = value;
             const auto observation = decode(Model::HeaterWithLight, sample);
             ASSERT_TRUE(observation.known);
+            ASSERT_TRUE(observation.candidate);
+            State job;ASSERT_TRUE(!publishable(observation,job));
+            const Value qualified{true,false,1,"qualified"};ASSERT_TRUE(publishable(qualified,job));
+            job.crossRead=true;ASSERT_TRUE(!publishable(qualified,job));
             ASSERT_EQ(observation.scaled, value);
             ASSERT_TRUE(!decode(Model::Raw, sample).known);
             ASSERT_TRUE(!decode(Model::AdelisClassic, sample).known);

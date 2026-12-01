@@ -2540,7 +2540,7 @@ void IoHomeController::finishAtlanticRegisterRead(const IoHomeQueueEntry &e,IoHo
 #ifndef TEST_NATIVE
     auto *channel = channelForQueueEntry(e);
     const auto reading = IoHomeAtlanticRead::decode(mRegisterRead->model, sample);
-    if (channel && reading.known && mRegisterRead->action == IoHomeAtlanticRead::Action::Read) {
+    if (channel && IoHomeAtlanticRead::publishable(reading,*mRegisterRead)) {
         using Model = IoHomeDiagnosticStatus::Model;
         using Signal = IoHomeDiagnosticStatus::Signal;
         switch (mRegisterRead->model) {
