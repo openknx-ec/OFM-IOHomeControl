@@ -10912,7 +10912,7 @@ TEST(controller_1w_pairing_allows_add_without_target_node)
     ASSERT_TRUE(!lFrame.hasHmac);
 }
 
-TEST(controller_1w_profile_can_append_sendkey_trailer_mac)
+TEST(controller_velux_diagnostic_profile_retains_sendkey_trailer_parser_path)
 {
     const uint32_t lRemoteNodeId = 0x831F2A;
     const uint8_t lKey[16] = {
@@ -10930,6 +10930,7 @@ TEST(controller_1w_profile_can_append_sendkey_trailer_mac)
     lChannel.setOneWayControllerNodeId(lRemoteNodeId);
     lChannel.setOneWayControllerKey(lKey);
     lChannel.setEncryptionKey(lKey);
+    lChannel.setOneWayControllerManufacturer(uint8_t(IoHomeManufacturer::Velux));
     lChannel.setConfigured1WEnrollmentMac(true);
 
     ASSERT_TRUE(lController.startPairing1WAddOnly(0, 0));
@@ -19279,7 +19280,7 @@ int main()
     RUN(controller_spe_discovery_normal_preamble_uses_radio_start_default);
     RUN(controller_command_scan_uses_target_power_class_preamble);
     RUN(controller_1w_pairing_allows_add_without_target_node);
-    RUN(controller_1w_profile_can_append_sendkey_trailer_mac);
+    RUN(controller_velux_diagnostic_profile_retains_sendkey_trailer_parser_path);
     RUN(controller_1w_sendkey_frame_identical_with_known_or_unknown_target);
     RUN(controller_1w_virtual_channel_execute_allowed_without_target_node);
     RUN(controller_default_2w_pairing_uses_key_init_after_discovery);
@@ -25877,4 +25878,18 @@ TEST(controller_favorite_foreign_malformed_and_changed_identity_never_publish) {
     ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_TRUE(!c.favoriteState(0).valid);
     response.setSrcNode(0x654321);response.dataLen=4;ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_TRUE(!c.favoriteState(0).valid);
     ch.invalidateProductContext();response.dataLen=5;ASSERT_TRUE(queueControllerResponse(c,response));ASSERT_TRUE(!c.favoriteState(0).valid);
+}
+
+TEST(controller_oneway_prog_permission_expires_is_identity_bound_and_single_use) {
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1},changed[16]={2};
+    initOneWayPairingModeControllerForTest(c,m,ch,0x123456,0x654321,key);ch.mProgGuard=true;
+    ASSERT_TRUE(!c.startPairing1W(0,0x654321,Pairing1WMode::AddOnly));
+    ASSERT_TRUE(!c.confirmOneWayProgWindow(0,false));ASSERT_TRUE(c.confirmOneWayProgWindow(0,true));
+    ioHomeTestAdvanceMillis(30001);ASSERT_TRUE(!c.startPairing1W(0,0x654321,Pairing1WMode::AddOnly));
+    ASSERT_TRUE(c.confirmOneWayProgWindow(0,true));ch.setOneWayControllerKey(changed);ASSERT_TRUE(!c.oneWayProgPermitValid(0));
+    ch.setOneWayControllerKey(key);ASSERT_TRUE(c.confirmOneWayProgWindow(0,true));
+    ASSERT_TRUE(c.startPairing1W(0,0x654321,Pairing1WMode::AddOnly));ASSERT_TRUE(!c.oneWayProgPermitValid(0));
+    c.cancelPairing();c.loop();ASSERT_TRUE(!c.startPairing1W(0,0x654321,Pairing1WMode::AddOnly));
+    ASSERT_TRUE(c.confirmOneWayProgWindow(0,true));ch.setOneWayControllerManufacturer(uint8_t(IoHomeManufacturer::Somfy));
+    ch.setConfigured1WEnrollmentMac(true);ASSERT_TRUE(!c.startPairing1W(0,0x654321,Pairing1WMode::AddOnly));
 }

@@ -4799,6 +4799,12 @@ bool IoHomecontrol::processCommand(const std::string iCmd, bool iDebugKo)
         const bool valid=sscanf(iCmd.c_str(),"iohc keyimport controller-commit %u %c",&session,&extra)==1;
         logInfoP("Controller key import: %s",valid&&mController.commitControllerKeyPull(session)?"durably committed; gateway and device bindings preserved":"blocked; verified current member proof and conflict-free durable commit required");return true;
     }
+    if(iCmd.rfind("iohc prog-window ",0)==0) {
+        unsigned channel=0;char confirmation[16]{},extra=0;
+        const bool valid=sscanf(iCmd.c_str(),"iohc prog-window %u %15s %c",&channel,confirmation,&extra)==2&&channel>=1&&channel<=mNumChannels&&!strcmp(confirmation,"confirm");
+        logInfoP("Fresh physical PROG confirmation: accepted=%u; single operation, 30 seconds, no RF TX",
+            valid&&mController.confirmOneWayProgWindow(channel-1,true));return true;
+    }
     if(iCmd.rfind("iohc directedpair ",0)==0) {
         unsigned channel=0,node=0;char confirmation[24]{},extra=0;
         const bool valid=sscanf(iCmd.c_str(),"iohc directedpair %u %x %23s %c",&channel,&node,confirmation,&extra)==3&&

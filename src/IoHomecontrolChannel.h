@@ -270,6 +270,13 @@ public:
   uint8_t getConfigured2WAcei() const;
   void setConfigured1WEnrollmentMac(bool iEnabled);
   bool getConfigured1WEnrollmentMac() const;
+  bool guardedOneWayEnrollment()const {
+#ifdef ParamIOHC_cOneWayProgGuard
+    return ParamIOHC_cOneWayProgGuard;
+#else
+    return false;
+#endif
+  }
   void setConfigured1WEnrollmentFinalizer(OneWayEnrollmentFinalizer iFinalizer);
   OneWayEnrollmentFinalizer getConfigured1WEnrollmentFinalizer() const;
   void setConfigured1WExecuteDestinationPolicy(OneWayExecuteDestinationPolicy iPolicy);

@@ -4514,6 +4514,20 @@ OneWayPowerClass IoHomeController::effectiveOneWayPowerClass(IoHomecontrolChanne
 
 // --- Pairing ---
 
+bool IoHomeController::confirmOneWayProgWindow(uint8_t channel,bool confirmed) {
+    if(!confirmed||!mModule||!mModule->managementRequestsAllowed()||!idleForManagedOperation())return false;
+    auto *owner=oneWayProfileForChannel(mModule->getChannel(channel));
+    if(!owner||!owner->hasOneWayControllerIdentity())return false;
+    if(!mOneWayProgPermit)mOneWayProgPermit.reset(new(std::nothrow) OneWayProgPermit{});
+    if(!mOneWayProgPermit)return false;
+    mOneWayProgPermit->node=owner->getOneWayControllerNodeId();std::memcpy(mOneWayProgPermit->key,owner->getOneWayControllerKey(),16);
+    mOneWayProgPermit->until=millis()+30000;return true;
+}
+bool IoHomeController::oneWayProgPermitValid(uint8_t channel)const {
+    auto *owner=mModule?oneWayProfileForChannel(mModule->getChannel(channel)):nullptr;
+    return owner&&mOneWayProgPermit&&mOneWayProgPermit->node==owner->getOneWayControllerNodeId()&&
+        !std::memcmp(mOneWayProgPermit->key,owner->getOneWayControllerKey(),16)&&int32_t(mOneWayProgPermit->until-millis())>0;
+}
 bool IoHomeController::oneWayEnrollmentNeedsConfirmation(uint8_t channel, Pairing1WMode mode) const
 {
     const auto *target = mModule ? mModule->getChannel(channel) : nullptr;
@@ -4550,12 +4564,22 @@ bool IoHomeController::startPairing(uint8_t iChannelIndex, uint32_t iKnownNodeId
         return false;
     }
 
-    if (!mConfirmExistingOneWayEnrollment && oneWayEnrollmentNeedsConfirmation(iChannelIndex, mRequestedPairing1WMode)) {
+    auto *enrollChannel=mModule?mModule->getChannel(iChannelIndex):nullptr;
+    auto *enrollOwner=enrollChannel&&enrollChannel->is1W()?oneWayProfileForChannel(enrollChannel):nullptr;
+    const bool permit=oneWayProgPermitValid(iChannelIndex);
+    if(enrollOwner&&enrollOwner->getOneWayControllerManufacturer()==uint8_t(IoHomeManufacturer::Somfy)&&enrollOwner->getConfigured1WEnrollmentMac()) {
+        mLastPairStartStatus=PairStartStatus::Failed;logInfoP("Somfy enrollment MAC trailer is unsupported; disable the diagnostic trailer setting");return false;
+    }
+    if(enrollOwner&&enrollChannel->guardedOneWayEnrollment()&&mRequestedPairing1WMode!=Pairing1WMode::AnnounceOnly&&!permit&&!mConfirmExistingOneWayEnrollment) {
+        mLastPairStartStatus=PairStartStatus::Failed;logInfoP("Confirm a fresh physical PROG window using iohc prog-window CH confirm; one operation within 30 seconds");return false;
+    }
+    if (!mConfirmExistingOneWayEnrollment && !permit && oneWayEnrollmentNeedsConfirmation(iChannelIndex, mRequestedPairing1WMode)) {
         mLastPairStartStatus = PairStartStatus::Failed;
         logInfoP("Existing Somfy 1W identity: enrollment can remove it from the receiver. Use pair1w with confirm-existing.");
         return false;
     }
 
+    if(enrollOwner&&mRequestedPairing1WMode!=Pairing1WMode::AnnounceOnly)mOneWayProgPermit.reset();
     mPairing2WMode = Pairing2WMode::Normal;
     beginPairingTelemetry(iChannelIndex, iKnownNodeId);
 
@@ -4849,6 +4873,7 @@ Pairing1WMode IoHomeController::lastPairing1WMode() const
 
 void IoHomeController::cancelPairing()
 {
+    mOneWayProgPermit.reset();
     mPairDirectedRxChannel=false;mPairDirectedRxFrequency=0xFF;
     invalidateImmediateReply();
     if(mPairing2WMode==Pairing2WMode::AtlanticPull){mPairingTelemetry.pullResult=PullKeyResult::Cancelled;cancelAtlantic();}

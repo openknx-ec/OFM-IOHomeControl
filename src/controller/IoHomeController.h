@@ -837,6 +837,10 @@ public:
   const IoHomeControllerKeyImport &controllerKeyPull()const{return mControllerImport;}
   // Start explicit 1W pairing/add/remove operations.
   bool startPairing1W(uint8_t iChannelIndex, uint32_t iKnownNodeId, Pairing1WMode iMode, bool confirmExisting = false);
+  struct OneWayProgPermit {uint32_t node=0,until=0;uint8_t key[16]{};};
+  std::unique_ptr<OneWayProgPermit> mOneWayProgPermit;
+  bool confirmOneWayProgWindow(uint8_t channel,bool confirmed);
+  bool oneWayProgPermitValid(uint8_t channel)const;
   bool oneWayEnrollmentNeedsConfirmation(uint8_t channel, Pairing1WMode mode) const;
   bool startPairing1WAnnounceOnly(uint8_t iChannelIndex, uint32_t iKnownNodeId);
   bool startPairing1WAddOnly(uint8_t iChannelIndex, uint32_t iKnownNodeId);
