@@ -25668,6 +25668,8 @@ TEST(controller_smoove_mode_requires_link_key_and_fresh_sequence) {
     f.data[7]=0x55;sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::Manual);
     ++f.data[10];sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::Auto);
     ch.invalidateProductContext();ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::None);
+    ++f.data[10];sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::Auto);
+    const uint8_t newSystem[16]={9};c.setSystemKey(newSystem);ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::None);
 }
 
 TEST(protocol_automation_lock_all_prior_states_preserve_unconfirmed_and_nonpriority_errors) {
@@ -25713,6 +25715,7 @@ TEST(controller_automatic_challenge_without_close_never_clears_lock) {
     ASSERT_TRUE(queueControllerResponse(c,challenge));
     for(unsigned i=0;i<1000;++i){ioHomeTestAdvanceMillis(50);c.loop();}
     ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Locked);
+    c.setOwnNodeId(0x333333);ASSERT_EQ(c.automationLock(0),IoHomeAutomationLock::Unknown);
 }
 
 TEST(controller_pilot_wire_one_hour_has_no_automatic_status_or_metadata_wakes) {

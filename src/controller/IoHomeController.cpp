@@ -1534,7 +1534,7 @@ void IoHomeController::init()
 
 void IoHomeController::setModule(IoHomecontrol *iModule)
 {
-    if(mModule!=iModule)clearInboundStatus("module_changed");
+    if(mModule!=iModule){clearInboundStatus("module_changed");mOneWayModes.reset();mAutomationLocks.reset();}
     mModule = iModule;
 }
 
@@ -1542,6 +1542,7 @@ void IoHomeController::setOwnNodeId(uint32_t iNodeId)
 {
     if(iNodeId!=mOwnNodeId){clearInboundStatus("local_identity_changed");invalidateImmediateReply();}
     if(mOwnNodeId!=(iNodeId&0x00FFFFFF)) {
+        mOneWayModes.reset();mAutomationLocks.reset();
         mRfAccessPolicy.off();
         if(mKeyExtractArmed)stopKeyExtraction();
         if(mModule)for(uint8_t i=0;i<IOHC_ChannelCount;++i)
@@ -1635,7 +1636,7 @@ void IoHomeController::printVerificationEvidence() const
 
 void IoHomeController::setSystemKey(const uint8_t *iKey)
 {
-    if(std::memcmp(mSystemKey,iKey,16)){mRfAccessPolicy.off();if(mKeyExtractArmed)stopKeyExtraction();}
+    if(std::memcmp(mSystemKey,iKey,16)){mOneWayModes.reset();mAutomationLocks.reset();mRfAccessPolicy.off();if(mKeyExtractArmed)stopKeyExtraction();}
     memcpy(mSystemKey, iKey, 16);
 }
 
