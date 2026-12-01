@@ -4097,6 +4097,8 @@ bool IoHomeController::pairingLowPower2W() const
         return false;
     if (mDiagnostic2WPowerClass == TwoWayPowerClass::LowPower)
         return true;
+    if(mPairDeclaredIdentity&&lCh->getConfigured2WPowerClass()==TwoWayPowerClass::Automatic&&mPairProtocolIdentity.valid)
+        return mPairProtocolIdentity.powerSaveMode==IoHomePowerMode::LowPower;
     return lCh->effectiveLowPower2W();
 }
 
@@ -4549,6 +4551,7 @@ bool IoHomeController::startPairing(uint8_t iChannelIndex, uint32_t iKnownNodeId
     mDiscoverySPE = false;
     mDiscoveredNodeId = 0;
     mPairProtocolIdentity = IoHomeProtocolIdentity{};
+    mPairDeclaredIdentity=false;
     mPairEnrichmentStep = PairEnrichmentStep::Name;
     mPairingKnownNodeId = iKnownNodeId & 0x00FFFFFF;
     mPairKeyExchangeAttempts = 0;
@@ -4694,6 +4697,19 @@ bool IoHomeController::startPairing(uint8_t iChannelIndex, uint32_t iKnownNodeId
         tracePairDiagnosticStateChange();
     }
     return true;
+}
+
+bool IoHomeController::startDirectedPairing(uint8_t index,const IoHomeProtocolIdentity &declared,bool confirmed) {
+    auto *channel=mModule&&index<16?mModule->getChannel(index):nullptr;
+    if(!confirmed||!channel||channel->is1W()||!mModule->managementRequestsAllowed()||!idleForManagedOperation()||
+       !declared.valid||declared.nodeClass!=IoHomeNodeClass::Actuator||declared.profile==1023||
+       declared.powerSaveMode==IoHomePowerMode::Unknown||getAddressClass(declared.ioAddress)!=IoHomeAddressClass::Unicast||
+       declared.ioAddress==mOwnNodeId||(channel->isPaired()&&channel->getNodeId()!=declared.ioAddress))return false;
+    const auto selected=declared;
+    if(!startPairing(index,selected.ioAddress))return false;
+    // Declared metadata is not a fabricated discovery frame. It grants no learned capabilities.
+    mPairProtocolIdentity=selected;mDiscoveredNodeId=selected.ioAddress;mPairDeclaredIdentity=true;
+    mState=ControllerState::PairSendKeyInit;return true;
 }
 
 bool IoHomeController::startPairingExperimental(uint8_t iChannelIndex, uint32_t iKnownNodeId, Pairing2WMode iMode)
@@ -11475,7 +11491,7 @@ void IoHomeController::finalize2WPairingKey(bool recovered)
         IoHomecontrolChannel *lCh = mModule->getChannel(mPairingChannel);
         if (lCh)
         {
-            if(!mModule->persistTwoWayAssignment(mPairingChannel,mDiscoveredNodeId,mSystemKey,lCh->getProtocolIdentity())) {
+            if(!mModule->persistTwoWayAssignment(mPairingChannel,mDiscoveredNodeId,mSystemKey,mPairDeclaredIdentity?mPairProtocolIdentity:lCh->getProtocolIdentity())) {
                 // Peer key acknowledgement cannot be rolled back. Record the
                 // local persistence failure; do not advertise durable pairing.
                 completePairingTelemetry(PairingOutcome::ConfigurationFailure);
@@ -11483,6 +11499,7 @@ void IoHomeController::finalize2WPairingKey(bool recovered)
             }
             lCh->setNodeId(mDiscoveredNodeId);
             lCh->setEncryptionKey(mSystemKey);
+            if(mPairDeclaredIdentity)lCh->onProtocolIdentity(mDiscoveredNodeId,mPairProtocolIdentity);
             openknx.flash.save(true);
         }
     }
@@ -15389,8 +15406,12 @@ bool IoHomeController::controllerImportContextMatches()const
     return true;
 }
 
-bool IoHomeController::startControllerKeyPull(uint8_t spare,uint32_t hub,uint32_t member)
+bool IoHomeController::startControllerKeyPull(uint8_t spare,uint32_t hub,uint32_t member,const IoHomeProtocolIdentity *declaredController,bool confirmed)
 {
+    const auto selected=declaredController?*declaredController:IoHomeProtocolIdentity{};
+    if(declaredController&&(!confirmed||!declaredController->valid||declaredController->ioAddress!=hub||
+       declaredController->nodeClass!=IoHomeNodeClass::Controller||declaredController->profile!=1023||
+       declaredController->powerSaveMode==IoHomePowerMode::Unknown))return false;
     if(!mModule||!mModule->managementRequestsAllowed()||!idleForManagedOperation()||mControllerImportNext==UINT32_MAX||
        getAddressClass(hub)!=IoHomeAddressClass::Unicast||getAddressClass(member)!=IoHomeAddressClass::Unicast||
        !mOwnNodeId||twoWayIdentityCollision()||hub==member||hub==mOwnNodeId||member==mOwnNodeId)return false;
@@ -15404,6 +15425,7 @@ bool IoHomeController::startControllerKeyPull(uint8_t spare,uint32_t hub,uint32_
     mControllerImportRevision=channel?channel->productContextRevision():0;
     std::memcpy(mControllerImportSystemKey,mSystemKey,16);mControllerImportTxPending=false;
     if(!mControllerImport.begin(++mControllerImportNext,mOwnNodeId,hub,member,millis())){cancelPairing();return false;}
+    if(declaredController){mPairProtocolIdentity=selected;mPairDeclaredIdentity=true;mDiscoveredNodeId=hub;mState=ControllerState::PairSendLaunchKeyTransfer;}
     logInfoP("Controller key pull session=%lu peer=%06X member=%06X candidate_temporary=1 assignment=none",(unsigned long)mControllerImport.token(),hub,member);
     return true;
 }

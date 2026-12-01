@@ -4793,6 +4793,22 @@ bool IoHomecontrol::processCommand(const std::string iCmd, bool iDebugKo)
         const bool valid=sscanf(iCmd.c_str(),"iohc keyimport controller-commit %u %c",&session,&extra)==1;
         logInfoP("Controller key import: %s",valid&&mController.commitControllerKeyPull(session)?"durably committed; gateway and device bindings preserved":"blocked; verified current member proof and conflict-free durable commit required");return true;
     }
+    if(iCmd.rfind("iohc directedpair ",0)==0) {
+        unsigned channel=0,node=0;char confirmation[24]{},extra=0;
+        const bool valid=sscanf(iCmd.c_str(),"iohc directedpair %u %x %23s %c",&channel,&node,confirmation,&extra)==3&&
+            channel>=1&&channel<=mNumChannels&&node<=0xFFFFFF&&!strcmp(confirmation,"confirm-prog");
+        const auto *identity=valid?mController.protocolIdentityForIoAddress(node):nullptr;
+        logInfoP("Directed pairing: started=%u (known inventory metadata and fresh physical learn window required)",
+            identity&&mController.startDirectedPairing(channel-1,*identity,true));return true;
+    }
+    if(iCmd.rfind("iohc keyimport controller-pull-direct ",0)==0) {
+        unsigned channel=0,hub=0,member=0;char confirmation[24]{},extra=0;
+        const bool valid=sscanf(iCmd.c_str(),"iohc keyimport controller-pull-direct %u %x %x %23s %c",&channel,&hub,&member,confirmation,&extra)==4&&
+            channel>=1&&channel<=mNumChannels&&hub<=0xFFFFFF&&member<=0xFFFFFF&&!strcmp(confirmation,"confirm-prog");
+        const auto *identity=valid?mController.protocolIdentityForIoAddress(hub):nullptr;
+        logInfoP("Directed controller pull: started=%u (known inventory metadata; candidate temporary until member proof and explicit commit)",
+            identity&&mController.startControllerKeyPull(channel-1,hub,member,identity,true));return true;
+    }
     if (iCmd == "iohc 1w wake" || iCmd.rfind("iohc 1w wake ", 0) == 0)
     {
         unsigned ms = 0;

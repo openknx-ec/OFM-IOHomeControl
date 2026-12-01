@@ -826,8 +826,9 @@ public:
   // Start pairing process for a channel
   bool startPairingOnDiscoveryChannel(uint8_t channel,uint32_t peer);
   bool startPairing(uint8_t iChannelIndex, uint32_t iKnownNodeId = 0);
+  bool startDirectedPairing(uint8_t channel,const IoHomeProtocolIdentity &declared,bool physicalLearnConfirmed);
   bool startPairingExperimental(uint8_t iChannelIndex, uint32_t iKnownNodeId, Pairing2WMode iMode);
-  bool startControllerKeyPull(uint8_t spareChannel,uint32_t hub,uint32_t knownMember);
+  bool startControllerKeyPull(uint8_t spareChannel,uint32_t hub,uint32_t knownMember,const IoHomeProtocolIdentity *declaredController=nullptr,bool physicalLearnConfirmed=false);
   bool commitControllerKeyPull(uint32_t session);
   void cancelControllerKeyPull();
   void printControllerKeyPull() const;
@@ -1736,6 +1737,7 @@ private:
   uint8_t mOneWayEnrollmentTraceCount = 0;
   int8_t mOneWayEnrollmentActiveTrace = -1;
   uint8_t mPairingChallenge[6];
+  bool mPairDeclaredIdentity=false;
   bool mPairDirectedRxChannel=false;
   uint8_t mPairDirectedRxFrequency=0xFF;
   uint32_t pairingDirectedTxFrequency()const;

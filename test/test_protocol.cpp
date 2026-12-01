@@ -24634,7 +24634,7 @@ TEST(protocol_controller_import_requires_bound_member_mac_and_hard_rejects_bad_p
 }
 
 static bool beginTrustedPullForTest(IoHomeController &c,IoHomecontrol &module,
-        IoHomecontrolChannel &spare,IoHomecontrolChannel &member,IoHomeFrame &launch)
+        IoHomecontrolChannel &spare,IoHomecontrolChannel &member,IoHomeFrame &launch,bool directed=false)
 {
     const uint8_t oldKey[16]={0x77},candidate[16]={0x42};
     initPaired2WControllerForTest(c,module,spare,0x123456,0,oldKey);c.setSystemKey(oldKey);
@@ -24644,7 +24644,10 @@ static bool beginTrustedPullForTest(IoHomeController &c,IoHomecontrol &module,
     member.onProtocolIdentity(0x778899,id);module.testSetChannel(1,&member);
     IoHomeNetworkStore::State original;original.controller=0x123456;std::memcpy(original.key,oldKey,16);
     original.channels[1].managed=true;original.channels[1].node=0x778899;std::memcpy(original.channels[1].key,candidate,16);
-    if(!module.controllerImportStore.commit(original)||!c.startControllerKeyPull(0,0x445566,0x778899))return false;
+    IoHomeProtocolIdentity controller;controller.valid=true;controller.ioAddress=0x445566;
+    controller.profile=1023;controller.nodeClass=IoHomeNodeClass::Controller;controller.powerSaveMode=IoHomePowerMode::AlwaysAlive;
+    if(!module.controllerImportStore.commit(original)||!c.startControllerKeyPull(0,0x445566,0x778899,directed?&controller:nullptr,directed))return false;
+    if(directed)return transmitQueuedControllerFrame(c,launch)&&launch.commandId==IoHomeCommand::LaunchKeyTransfer;
     IoHomeFrame discovery,response;if(!transmitQueuedControllerFrame(c,discovery)||discovery.getDestNodeId()!=0x00FFFB)return false;
     buildDiscoverResponseFrame(response,0x123456,0x445566,false,IOHC_POWER_SAVE_ALWAYS_ALIVE);
     response.data[0]=0xFF;response.data[1]=0xC0;
@@ -24662,9 +24665,13 @@ static bool sendTrustedCandidateForTest(IoHomeController &c,const IoHomeFrame &l
 TEST(controller_trusted_pull_silent_giver_requires_member_mac_and_explicit_durable_commit)
 {
     using Stage=IoHomeControllerKeyImport::Stage;
-    for(bool storageFailure:{false,true}) {
+    for(bool directed:{false,true})for(bool storageFailure:{false,true}) {
         IoHomeController c;IoHomecontrol module;IoHomecontrolChannel spare,member;IoHomeFrame launch,challenge;
-        ASSERT_TRUE(beginTrustedPullForTest(c,module,spare,member,launch));
+        ASSERT_TRUE(beginTrustedPullForTest(c,module,spare,member,launch,directed));
+        if(directed)for(const auto &packet:c.radio().testTransmittedPackets()) {
+            IoHomeFrame f;ASSERT_TRUE(f.deserializeRawWithOptionalCrc(packet.data(),packet.size()));
+            ASSERT_TRUE(f.commandId!=IoHomeCommand::DiscoverRequest&&f.commandId!=IoHomeCommand::Discover2ERequest);
+        }
         ASSERT_TRUE(sendTrustedCandidateForTest(c,launch,challenge));
         const auto session=c.controllerKeyPull().token();ASSERT_TRUE(!c.commitControllerKeyPull(session));
         // Synthetic Freebox-style silence: no giver 3D, three bounded proof tries.
@@ -25752,5 +25759,38 @@ TEST(golden_rf_corpus_experimental_favorite_originals_and_public_crypto) {
     for(const auto &proof:ExperimentalFavorites::LaberningOriginal::publicHmacs) {
         uint8_t actual[6]{};ASSERT_TRUE(IoHomeCrypto::createHmac2W(proof.transcript,proof.length,proof.challenge,ExperimentalFavorites::LaberningOriginal::publicCorpusKey,actual));
         ASSERT_MEM_EQ(actual,proof.mac,6);
+    }
+}
+
+TEST(controller_directed_pairing_opens_selected_peer_without_discovery_and_preserves_old_binding_on_cancel) {
+    const uint8_t key[16]={1},system[16]={2},nonce[6]={1,2,3,4,5,6};
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);c.setSystemKey(system);
+    IoHomeProtocolIdentity declared;declared.valid=true;declared.ioAddress=0x654321;declared.profile=2;
+    declared.nodeClass=IoHomeNodeClass::Actuator;declared.powerSaveMode=IoHomePowerMode::AlwaysAlive;
+    ASSERT_TRUE(!c.startDirectedPairing(0,declared,false));
+    auto bad=declared;bad.ioAddress=0x222222;ASSERT_TRUE(!c.startDirectedPairing(0,bad,true));
+    ASSERT_TRUE(c.startDirectedPairing(0,declared,true));
+    c.loop();IoHomeFrame tx;ASSERT_TRUE(lastTransmittedFrameForTest(c,tx));ASSERT_EQ(tx.commandId,IoHomeCommand::KeyInitTransfer);
+    ASSERT_EQ(tx.getDestNodeId(),0x654321U);ASSERT_TRUE(!ch.is1W());ASSERT_MEM_EQ(ch.getEncryptionKey(),key,16);
+    IoHomeFrame challenge;buildPairChallengeRequestFrame(challenge,0x123456,0x222222,nonce);
+    ASSERT_TRUE(queueControllerResponse(c,challenge));ASSERT_EQ(c.radio().testTransmitCount(),1U);
+    buildPairChallengeRequestFrame(challenge,0x123456,0x654321,nonce);ASSERT_TRUE(queueControllerResponse(c,challenge));
+    ASSERT_TRUE(lastTransmittedFrameForTest(c,tx));ASSERT_EQ(tx.commandId,IoHomeCommand::KeyTransfer);
+    c.cancelPairing();ASSERT_EQ(ch.getNodeId(),0x654321U);ASSERT_MEM_EQ(ch.getEncryptionKey(),key,16);
+    for(const auto &packet:c.radio().testTransmittedPackets()) {IoHomeFrame f;ASSERT_TRUE(f.deserializeRawWithOptionalCrc(packet.data(),packet.size()));
+        ASSERT_TRUE(f.commandId!=IoHomeCommand::DiscoverRequest&&f.commandId!=IoHomeCommand::Discover2ERequest);}
+}
+
+TEST(controller_directed_pairing_declared_power_and_explicit_override_are_separate) {
+    for(bool low:{false,true})for(bool forceMains:{false,true}) {
+        IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;const uint8_t key[16]={1};
+        initPaired2WControllerForTest(c,m,ch,0x123456,0,key);c.setSystemKey(key);
+        if(forceMains)ch.setConfigured2WPowerClass(TwoWayPowerClass::AlwaysAlive);
+        IoHomeProtocolIdentity id;id.valid=true;id.ioAddress=0x654321;id.nodeClass=IoHomeNodeClass::Actuator;
+        id.profile=2;id.powerSaveMode=low?IoHomePowerMode::LowPower:IoHomePowerMode::AlwaysAlive;
+        ASSERT_TRUE(c.startDirectedPairing(0,id,true));c.loop();IoHomeFrame tx;ASSERT_TRUE(lastTransmittedFrameForTest(c,tx));
+        ASSERT_EQ(tx.commandId,IoHomeCommand::KeyInitTransfer);
+        ASSERT_EQ(bool(tx.ctrlByte1&IOHC_CTRL1_LOW_POWER),low&&!forceMains);
+        ASSERT_EQ(c.radio().testTransmitCount(),1U);c.cancelPairing();ASSERT_TRUE(!ch.isPaired());
     }
 }
