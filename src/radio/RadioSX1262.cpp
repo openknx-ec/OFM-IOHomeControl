@@ -44,7 +44,7 @@ static constexpr uint16_t kCachedIrqMask = SX1262_IRQ_TX_DONE | SX1262_IRQ_RX_DO
 static constexpr uint8_t kMaxSx1262PayloadLen = IOHC_FRAME_BUFFER_SIZE + IOHC_CRC_SIZE;
 static constexpr uint8_t kSx1262RxBufferBase = 0x80;
 static constexpr uint32_t kIoHomeLineRateBps = 38400UL;
-static constexpr uint32_t kTxToRxSettleUs = 500UL;
+
 static constexpr uint32_t kRxDiscardLogIntervalMs = 1000UL;
 
 #if defined(IOHC_RADIO_TCXO_VOLTAGE) && !defined(IOHC_RADIO_TCXO_DELAY_US)
@@ -718,7 +718,7 @@ RadioError RadioSX1262::startReceiveInternal(bool iBlocking)
     {
         // The receiver is already armed, so an immediate peer reply is captured
         // while the GFSK frequency discriminator is given time to stabilize.
-        delayMicroseconds(kTxToRxSettleUs);
+        delayMicroseconds(mTxToRxSettleUs);
         mTxToRxSettlePending = false;
     }
 
@@ -1275,6 +1275,7 @@ bool RadioSX1262::applyStandardModulationParams(bool iBlocking)
 
 RadioError RadioSX1262::setRxBandwidth(RadioSX1262RxBandwidth iBandwidth)
 {
+    if (mState == RadioState::Transmitting) return RadioError::Busy;
     if (!isValidRadioSX1262RxBandwidth(iBandwidth))
         return RadioError::InvalidParam;
     if (!mInitialized)
@@ -1282,6 +1283,15 @@ RadioError RadioSX1262::setRxBandwidth(RadioSX1262RxBandwidth iBandwidth)
     mRxBandwidth = iBandwidth;
     standby();
     return applyStandardModulationParams() ? RadioError::None : RadioError::HardwareError;
+}
+
+RadioError RadioSX1262::setWeakReceptionProfile(bool enabled)
+{
+    const auto previous=mRxBandwidth;
+    const auto result=setRxBandwidth(enabled?RadioSX1262RxBandwidth::Khz156_2:RadioSX1262RxBandwidth::Khz117_3);
+    if(result!=RadioError::None){mRxBandwidth=previous;return result;}
+    mTxToRxSettleUs=enabled?750:500;
+    return RadioError::None;
 }
 
 RadioSX1262RxBandwidth RadioSX1262::rxBandwidth() const

@@ -4432,7 +4432,7 @@ void IoHomecontrol::showHelp()
     openknx.console.printHelpLine("iohc radio fskbw RX_HZ AFC_HZ", "Runtime only: 41667|50000|62500|83333|100000; defaults 41667/41667");
 #endif
 #if defined(RADIO_SX1262)
-    openknx.console.printHelpLine("iohc radio rxbw KHZ", "Runtime SX1262 RX bandwidth: 39.0..187.2; default 58.6");
+    openknx.console.printHelpLine("iohc radio rxbw KHZ", "Runtime SX1262 RX bandwidth: 39.0..187.2; default 117.3");
 #endif
     openknx.console.printHelpLine("iohcNN unpair", "Remove pairing for channel NN");
     openknx.console.printHelpLine("iohc discover", "Broadcast discovery, list devices");
@@ -4972,16 +4972,28 @@ bool IoHomecontrol::processCommand(const std::string iCmd, bool iDebugKo)
     }
 #endif
 #if defined(RADIO_SX1262)
+    if(lSub=="radio weak-profile on"||lSub=="radio weak-profile off") {
+        if(!mController.idleForManagedOperation()||mRadioDiagnostic.active||mMetadataRefreshActive||mCommissioningJob.active()) {
+            logInfoP("Radio weak profile: busy");return true;
+        }
+        const auto result=mController.radio().setWeakReceptionProfile(lSub=="radio weak-profile on");
+        logInfoP("SX1262 weak profile result=%u RX=%s kHz settle=%uus response preamble=12 bytes; runtime diagnostic, hardware unqualified",
+            unsigned(result),radioSX1262RxBandwidthName(mController.radio().rxBandwidth()),mController.radio().txToRxSettleUs());
+        if(result==RadioError::None)mController.startReceive();return true;
+    }
     if (lSub.rfind("radio rxbw", 0) == 0)
     {
         const std::string lArg = trimSpaces(lSub.substr(strlen("radio rxbw")));
-        RadioSX1262RxBandwidth lBandwidth = RadioSX1262RxBandwidth::Khz58_6;
+        if(!mController.idleForManagedOperation()||mRadioDiagnostic.active||mMetadataRefreshActive||mCommissioningJob.active()) {
+            logInfoP("Radio bandwidth change blocked by active work");return true;
+        }
+        RadioSX1262RxBandwidth lBandwidth = RadioSX1262RxBandwidth::Khz117_3;
         bool lValid = true;
         if (lArg == "39.0" || lArg == "39") lBandwidth = RadioSX1262RxBandwidth::Khz39_0;
         else if (lArg == "46.9") lBandwidth = RadioSX1262RxBandwidth::Khz46_9;
-        else if (lArg == "58.6" || lArg == "default" || lArg == "auto") lBandwidth = RadioSX1262RxBandwidth::Khz58_6;
+        else if (lArg == "58.6") lBandwidth = RadioSX1262RxBandwidth::Khz58_6;
         else if (lArg == "78.2") lBandwidth = RadioSX1262RxBandwidth::Khz78_2;
-        else if (lArg == "117.3") lBandwidth = RadioSX1262RxBandwidth::Khz117_3;
+        else if (lArg == "117.3" || lArg == "default" || lArg == "auto") lBandwidth = RadioSX1262RxBandwidth::Khz117_3;
         else if (lArg == "156.2") lBandwidth = RadioSX1262RxBandwidth::Khz156_2;
         else if (lArg == "187.2") lBandwidth = RadioSX1262RxBandwidth::Khz187_2;
         else lValid = false;

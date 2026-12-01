@@ -84,6 +84,8 @@ public:
   uint16_t defaultResponsePreamble() const { return 12; }
   RadioError setRxBandwidth(RadioSX1262RxBandwidth iBandwidth);
   RadioSX1262RxBandwidth rxBandwidth() const;
+  RadioError setWeakReceptionProfile(bool enabled);
+  uint16_t txToRxSettleUs() const { return mTxToRxSettleUs; }
   RadioError startTransmit(const uint8_t *iData, uint8_t iLen);
   RadioError startTransmitBlocking(const uint8_t *iData, uint8_t iLen);
   RadioError startReceive();
@@ -192,6 +194,7 @@ private:
   uint8_t mOutputPower = 14;
   uint16_t mPreambleLength; // cached for SetPacketParams (SX1262 sets all params at once)
   RadioSX1262RxBandwidth mRxBandwidth;
+  uint16_t mTxToRxSettleUs = 500;
   uint8_t mSyncWord[8];
   uint8_t mSyncWordBits;
   uint8_t mPacketPayloadLen;
