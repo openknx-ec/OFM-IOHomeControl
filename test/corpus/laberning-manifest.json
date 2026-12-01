@@ -1,33 +1,33 @@
 {
   "schema": 2,
   "repository": "https://github.com/laberning/home_io_control",
-  "commit": "ecc08c9b620fff1e01c5c660dec8c4acd6eb6774",
+  "commit": "78385ecdbf18cb7b78a963aad9486bc22f4e5f8e",
   "upstream_capture_root": "tests/corpus/captures",
-  "inventory_sha256": "d191fd3b04a2332884af5ffba19b26699ae78c6774a71bd97baa4b800750cc61",
+  "inventory_sha256": "ec0c7e3c0ba47ba4c2bf4c908234c2e4ed09576b6b722864c65eea130d3dec06",
   "helper_sources": [
     {
       "upstream_path": "scripts/corpus/build.py",
       "local_path": "test/corpus/laberning_tools/build.py",
-      "sha256": "bc4701f2df949388d8978821654188357ffdc8ac3b7cb8a88677f776907c9974",
-      "git_blob_sha1": "ed5e08e27a6e021479f3ce8421b140f48c3866f9"
+      "sha256": "c3434f34eb212e26dc94e5ac4d7d782c7c0ea27cdff8b5e4e05e4eb26ef338b8",
+      "git_blob_sha1": "788df7fee9626c3b47bbb323cdb235911204fb25"
     },
     {
       "upstream_path": "scripts/corpus/validate.py",
       "local_path": "test/corpus/laberning_tools/validate.py",
-      "sha256": "e566b075ac2888db22c9476b58d3a28d9acf4cf5c86e996f862e87052932ccd4",
-      "git_blob_sha1": "2312942436973e18de57e59afd3a4b5b5f7c4ce2"
+      "sha256": "395b13513f61892a1542910803d68e1d4a0df6f7ecbce68ab223e33e774fe17e",
+      "git_blob_sha1": "42c734c05ed3ee4896b63eb2ba52b128fa192f16"
     },
     {
       "upstream_path": "scripts/corpus/protolib.py",
       "local_path": "test/corpus/laberning_tools/protolib.py",
-      "sha256": "d0db8a5dc637730c524c21b52902d900c57a1e2e6d43feb088a75662491d04bd",
-      "git_blob_sha1": "38d4863cade9dad854a711cd6c8979e1eba4f807"
+      "sha256": "186d6d9d098539ea308e6cd23815d37ec2a94b55052b21b29585ed62f7d668dc",
+      "git_blob_sha1": "ec88d10b3e407b9be5d74f4b239646062d02bf5f"
     },
     {
       "upstream_path": "scripts/corpus/naming.py",
       "local_path": "test/corpus/laberning_tools/naming.py",
-      "sha256": "9711f1f8f22606e87861867c90e892313ea79aa6c1a9b12085f8a110f40547d1",
-      "git_blob_sha1": "e2de03dd9c292908f4b6957c045b152ffbdba9ef"
+      "sha256": "a3b3af95d5e4f2b61f3d3c5dede0db52f73d5c2301170597fe9a9a278e206322",
+      "git_blob_sha1": "d932500a8b6f8c4e127c1e65038bab5ded5dc5a7"
     },
     {
       "upstream_path": "LICENSE",
@@ -626,7 +626,7 @@
       "evidence": [
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "in_upstream_snapshot": false
     },
     {
       "id": "somfy_izymo_dimmer_enrollment_remove_controller_in_prog_window_sx1276",
@@ -662,9 +662,9 @@
     {
       "id": "somfy_smoove_enrollment_add_and_remove_controller_sx1276",
       "upstream_path": "tests/corpus/captures/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml",
-      "git_blob_sha1": "9933be6ea90ab60086c23ccf2e568291fe07ecad",
-      "sha256": "6b9b05b523ee2b9a94335bbfe344cc1156ec06d8d6e02d704af695e4b3b84ce2",
-      "local_path": "test/corpus/laberning-ecc08c9/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml",
+      "git_blob_sha1": "0470e9a19293f94c190fd69749aa029d3126191f",
+      "sha256": "e82e4903ecaf842ef539cad529ece3ddf13ee2b98fcd4aeef0a67d828f54f7e1",
+      "local_path": "test/corpus/laberning-78385ec/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -681,16 +681,24 @@
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml",
+      "in_upstream_snapshot": true,
       "evidence": [
         "public_key_vector",
         "receive_only"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml",
+          "sha256": "6b9b05b523ee2b9a94335bbfe344cc1156ec06d8d6e02d704af695e4b3b84ce2",
+          "git_blob_sha1": "9933be6ea90ab60086c23ccf2e568291fe07ecad"
+        }
+      ]
     },
     {
       "id": "somfy_smoove_enrollment_monitor_sx1276",
@@ -1022,14 +1030,13 @@
     {
       "id": "sauter_guelma_exchange_register_read",
       "upstream_path": "tests/corpus/captures/exchange/sauter_guelma_exchange_register_read.yaml",
-      "git_blob_sha1": "2e1f9910ce9bb033e5c47bf00e4760e91bf90f00",
-      "sha256": "99ca1fd651909dccacd1e6e9ffb9e54b66a609efb18550f0535f9d266f97ea43",
-      "local_path": "test/corpus/laberning-pr248-ca3ffd6/exchange/sauter_guelma_exchange_register_read.yaml",
-      "source_url": "https://github.com/rambobinator/home_io_control/blob/ca3ffd62ee1408cc15fde6fed3e1a3488dd31c21/tests/corpus/captures/exchange/sauter_guelma_exchange_register_read.yaml",
+      "git_blob_sha1": "540acc25c18a3d61072333ed9fc567acf2a3bdd7",
+      "sha256": "d4a142e691780889adbc6cd18eb25e4bd89281cb3cc4b02548f24a91ac510310",
+      "local_path": "test/corpus/laberning-78385ec/exchange/sauter_guelma_exchange_register_read.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
-      "origin": "own-hardware",
+      "origin": "github-issue",
       "radio": "sx1262",
       "key_mode": "unknown",
       "crc_modes": [
@@ -1044,24 +1051,32 @@
         "native_parser": "all_frames",
         "public_crypto": "not_verified_key_unknown",
         "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
       "in_upstream_snapshot": true,
       "evidence": [
         "receive_only"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/exchange/sauter_guelma_exchange_register_read.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-pr248-ca3ffd6/exchange/sauter_guelma_exchange_register_read.yaml",
+          "sha256": "99ca1fd651909dccacd1e6e9ffb9e54b66a609efb18550f0535f9d266f97ea43",
+          "git_blob_sha1": "2e1f9910ce9bb033e5c47bf00e4760e91bf90f00"
+        }
       ]
     },
     {
       "id": "sauter_guelma_exchange_register_write",
       "upstream_path": "tests/corpus/captures/exchange/sauter_guelma_exchange_register_write.yaml",
-      "git_blob_sha1": "8ff4e570deab7c7b76bc017b07c03d3493dba6d1",
-      "sha256": "5f0f0689635ae16c092e13952a4d3a18d25ca0bf16235f4f40b5fcaf23b8b4b9",
-      "local_path": "test/corpus/laberning-pr248-ca3ffd6/exchange/sauter_guelma_exchange_register_write.yaml",
-      "source_url": "https://github.com/rambobinator/home_io_control/blob/ca3ffd62ee1408cc15fde6fed3e1a3488dd31c21/tests/corpus/captures/exchange/sauter_guelma_exchange_register_write.yaml",
+      "git_blob_sha1": "f44c56426ed462310d086494a3908272f48465dc",
+      "sha256": "7442922e9c9e900351b505ba46aa4a976542873dcc18b781b8b43fb2957d5d8b",
+      "local_path": "test/corpus/laberning-78385ec/exchange/sauter_guelma_exchange_register_write.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
-      "origin": "own-hardware",
+      "origin": "github-issue",
       "radio": "sx1262",
       "key_mode": "unknown",
       "crc_modes": [
@@ -1076,11 +1091,20 @@
         "native_parser": "all_frames",
         "public_crypto": "not_verified_key_unknown",
         "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
       "in_upstream_snapshot": true,
       "evidence": [
         "receive_only"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/exchange/sauter_guelma_exchange_register_write.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-pr248-ca3ffd6/exchange/sauter_guelma_exchange_register_write.yaml",
+          "sha256": "5f0f0689635ae16c092e13952a4d3a18d25ca0bf16235f4f40b5fcaf23b8b4b9",
+          "git_blob_sha1": "8ff4e570deab7c7b76bc017b07c03d3493dba6d1"
+        }
       ]
     },
     {
@@ -2799,6 +2823,39 @@
       ]
     },
     {
+      "id": "somfy_smoove_am_exchange_priority_lock_sx1262",
+      "upstream_path": "tests/corpus/captures/exchange/somfy_smoove_am_exchange_priority_lock_sx1262.yaml",
+      "git_blob_sha1": "8e432aabdcccd08628d04a8486d645b952603536",
+      "sha256": "61e7747324453bcc34e226bb6396644cced787d7364852d3f7bf14670d13a377",
+      "local_path": "test/corpus/laberning-78385ec/exchange/somfy_smoove_am_exchange_priority_lock_sx1262.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "own-hardware",
+      "radio": "sx1262",
+      "key_mode": "corpus",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 12,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "public_key_vectors",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/exchange/somfy_smoove_am_exchange_priority_lock_sx1262.yaml"
+    },
+    {
       "id": "synthetic_exchange_auth",
       "upstream_path": "tests/corpus/captures/exchange/synthetic_exchange_auth.yaml",
       "git_blob_sha1": "610ea4de04cef26d0ace145f0441e646c9592899",
@@ -3461,6 +3518,138 @@
       ]
     },
     {
+      "id": "somfy_smoove_am_oneway_identify_after_switch_sx1262",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_identify_after_switch_sx1262.yaml",
+      "git_blob_sha1": "86c160370d8470fecf5ffe2ac0ae5f6a113b98b4",
+      "sha256": "84ce90428af4b9c4dac9f9650ef4e5e5cc7957047847002bc5a11f3144402450",
+      "local_path": "test/corpus/laberning-78385ec/oneway/somfy_smoove_am_oneway_identify_after_switch_sx1262.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "own-hardware",
+      "radio": "sx1262",
+      "key_mode": "unknown",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 2,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "not_verified_key_unknown",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/somfy_smoove_am_oneway_identify_after_switch_sx1262.yaml"
+    },
+    {
+      "id": "somfy_smoove_am_oneway_open_in_both_modes_sx1262",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_open_in_both_modes_sx1262.yaml",
+      "git_blob_sha1": "77144617c0d11fc993f5bd99316828a6568f1391",
+      "sha256": "e306fa3de2713c7ac531824ea27728c7356e751287f0cd091501f2be6fbc6ea1",
+      "local_path": "test/corpus/laberning-78385ec/oneway/somfy_smoove_am_oneway_open_in_both_modes_sx1262.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "own-hardware",
+      "radio": "sx1262",
+      "key_mode": "unknown",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 2,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "not_verified_key_unknown",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/somfy_smoove_am_oneway_open_in_both_modes_sx1262.yaml"
+    },
+    {
+      "id": "somfy_smoove_am_oneway_switch_to_auto_sx1262",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_switch_to_auto_sx1262.yaml",
+      "git_blob_sha1": "5ce56ca5dbb7be3d6d609abfc516568389426aec",
+      "sha256": "e8098334db034621dee4ba895a76047be2bf8d952c8d36479ddbfb67f226f1a7",
+      "local_path": "test/corpus/laberning-78385ec/oneway/somfy_smoove_am_oneway_switch_to_auto_sx1262.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "own-hardware",
+      "radio": "sx1262",
+      "key_mode": "unknown",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 2,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "not_verified_key_unknown",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/somfy_smoove_am_oneway_switch_to_auto_sx1262.yaml"
+    },
+    {
+      "id": "somfy_smoove_am_oneway_switch_to_manual_sx1262",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_switch_to_manual_sx1262.yaml",
+      "git_blob_sha1": "050c5482a7d87e6dd1d9dc203fde56fecfb64f13",
+      "sha256": "f794cb1bd138715428644f1d60df487c1d3856693b5a910fd77dbbfb2df1072a",
+      "local_path": "test/corpus/laberning-78385ec/oneway/somfy_smoove_am_oneway_switch_to_manual_sx1262.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "own-hardware",
+      "radio": "sx1262",
+      "key_mode": "unknown",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 2,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "not_verified_key_unknown",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/somfy_smoove_am_oneway_switch_to_manual_sx1262.yaml"
+    },
+    {
       "id": "somfy_smoove_oneway_close_sx1276",
       "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_close_sx1276.yaml",
       "git_blob_sha1": "8c1f584bc5e9356cc20a7f1331ee9cae9509e7ba",
@@ -3889,9 +4078,9 @@
     {
       "id": "unenrolled_window_opener_oneway_stop_low_power_burst_lr1121",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_lr1121.yaml",
-      "git_blob_sha1": "521f1f04a2974a47877c5def7528dee0ee549522",
-      "sha256": "a089ec965ea51c196852661cacc7c1a7a2ff44929cf8c9db8b1628e5010a9dbf",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_lr1121.yaml",
+      "git_blob_sha1": "c96e585e894807e3223d34f19a1494637b4c2b84",
+      "sha256": "bb9335b2257af3b183a3682e5aabd2e55b5ce768444eaf9797b1dadcbe394daa",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_lr1121.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -3902,30 +4091,39 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_lr1121.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_lr1121.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_lr1121.yaml",
+          "sha256": "a089ec965ea51c196852661cacc7c1a7a2ff44929cf8c9db8b1628e5010a9dbf",
+          "git_blob_sha1": "521f1f04a2974a47877c5def7528dee0ee549522"
+        }
+      ]
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_low_power_burst_sx1262",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1262.yaml",
-      "git_blob_sha1": "252bf830d71bc9f438db3d74e7f5ab80d31031fa",
-      "sha256": "b652d2afb874d2b61e76c9baf332978c0f47ccb4aa1ed05080f630f0d9644cd7",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1262.yaml",
+      "git_blob_sha1": "aae29e2fb18ae98878f560d5bb4b15cee0287496",
+      "sha256": "2acfe3e785b8034426c9a74870c5a2a59a8c7106083b6dc436db1c0b36369f4c",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1262.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -3936,30 +4134,39 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1262.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1262.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1262.yaml",
+          "sha256": "b652d2afb874d2b61e76c9baf332978c0f47ccb4aa1ed05080f630f0d9644cd7",
+          "git_blob_sha1": "252bf830d71bc9f438db3d74e7f5ab80d31031fa"
+        }
+      ]
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_low_power_burst_sx1276",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1276.yaml",
-      "git_blob_sha1": "75b7c5ff512e279a8ba4414655a951d0e245c226",
-      "sha256": "64e996cf689677e037ddd394d4d0ec0c107daca1d029123315d21523e2210097",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1276.yaml",
+      "git_blob_sha1": "890064adc01b43b3d593652b131e39d7b595ef94",
+      "sha256": "21d6db727062181c0f0dfb4d53d94c18ee83e525f772674b645065f78e761aad",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1276.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -3970,30 +4177,39 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1276.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1276.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1276.yaml",
+          "sha256": "64e996cf689677e037ddd394d4d0ec0c107daca1d029123315d21523e2210097",
+          "git_blob_sha1": "75b7c5ff512e279a8ba4414655a951d0e245c226"
+        }
+      ]
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_short_burst_lr1121",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_lr1121.yaml",
-      "git_blob_sha1": "47aab5cc48352c3f94831814f39fef997d69489b",
-      "sha256": "7396217a9418f658337a0ba10f336f7788143aaba2ad41d0ef120ed3f6c869b4",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_short_burst_lr1121.yaml",
+      "git_blob_sha1": "99a3eed626a3d72848998d8b07a0c4bad608203f",
+      "sha256": "78811bef9af29681efb0f0b1b62dba033e95378e7d3f164fc14f545af6ec40fd",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_short_burst_lr1121.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -4004,30 +4220,39 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_lr1121.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_lr1121.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_short_burst_lr1121.yaml",
+          "sha256": "7396217a9418f658337a0ba10f336f7788143aaba2ad41d0ef120ed3f6c869b4",
+          "git_blob_sha1": "47aab5cc48352c3f94831814f39fef997d69489b"
+        }
+      ]
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_short_burst_sx1262",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1262.yaml",
-      "git_blob_sha1": "2034b4e6ead12ce5c3d09a616b0036655a0386ac",
-      "sha256": "f9ebae4bd28a105b43d8be466dbf1b0a26fdd13337bb8c7049315a35992a46cf",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1262.yaml",
+      "git_blob_sha1": "d24027f48e63ac5f913babe0ddd5291937fb6f02",
+      "sha256": "c7e78bd0fef49415153456def310a2f21c9de48429d4554826636221af9d5592",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1262.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -4038,30 +4263,39 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1262.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1262.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1262.yaml",
+          "sha256": "f9ebae4bd28a105b43d8be466dbf1b0a26fdd13337bb8c7049315a35992a46cf",
+          "git_blob_sha1": "2034b4e6ead12ce5c3d09a616b0036655a0386ac"
+        }
+      ]
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_short_burst_sx1276",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1276.yaml",
-      "git_blob_sha1": "90c6d4633d33b8b7387992d1dfec96b71354f60a",
-      "sha256": "87fd80b078819aeea5522c8b6eaa584bf15cc4dd2d837fe00cbb8c4a14473b5b",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1276.yaml",
+      "git_blob_sha1": "0292c084be4e38f989f62ea0d9afddf43c94dae1",
+      "sha256": "20023a738d50ed94fc543ada9ad8c46c87f2a44d20330a5af92a16447dd398bb",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1276.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -4072,30 +4306,39 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1276.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1276.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1276.yaml",
+          "sha256": "87fd80b078819aeea5522c8b6eaa584bf15cc4dd2d837fe00cbb8c4a14473b5b",
+          "git_blob_sha1": "90c6d4633d33b8b7387992d1dfec96b71354f60a"
+        }
+      ]
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121.yaml",
-      "git_blob_sha1": "87d4e1c4466769520f5d193990b12b0b9e0d672f",
-      "sha256": "51b9c6c2a1115719096f04b48d6dec0230bbab96dd29ed03c038a12d5483e982",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121.yaml",
+      "git_blob_sha1": "2cd1a5fa30624c34154cf9df065816157214a015",
+      "sha256": "eaaa4f9821c17e0ab68765891ee39b23077bdd68af682aa93d82659c13ea6ea2",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -4106,31 +4349,40 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
-      "policy_era": "historical_pre_ADR0119",
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121.yaml",
+          "sha256": "51b9c6c2a1115719096f04b48d6dec0230bbab96dd29ed03c038a12d5483e982",
+          "git_blob_sha1": "87d4e1c4466769520f5d193990b12b0b9e0d672f"
+        }
+      ],
+      "policy_era": "historical_pre_ADR0119"
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262.yaml",
-      "git_blob_sha1": "96c4a2e8cc7bdacf10a777ad13a86d794c5b913f",
-      "sha256": "cc37b15c6608b4c0e4c868d81f2b4d2b21db7f2c8e5ab94029b9d4cae5942971",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262.yaml",
+      "git_blob_sha1": "9c1824cea2015766c6a3595f0496246e4c74cc62",
+      "sha256": "63af5da65d7dc53bbedffe2d62c14a7c1c396cdad870e73e3444a6daa0c602d2",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -4141,31 +4393,40 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
-      "policy_era": "historical_pre_ADR0119",
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262.yaml",
+          "sha256": "cc37b15c6608b4c0e4c868d81f2b4d2b21db7f2c8e5ab94029b9d4cae5942971",
+          "git_blob_sha1": "96c4a2e8cc7bdacf10a777ad13a86d794c5b913f"
+        }
+      ],
+      "policy_era": "historical_pre_ADR0119"
     },
     {
       "id": "unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276",
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276.yaml",
-      "git_blob_sha1": "8b284c17b3616581bc517b11b830207426e6e5e4",
-      "sha256": "a0f50093a48fe90a23ce62edf07b1380657eff22abaf85cbff3e3b1c3f9d796a",
-      "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276.yaml",
+      "git_blob_sha1": "a74b8f2d232195c926107e26335e249ad7b2468b",
+      "sha256": "150f61fc2ebbcb4ecf95caa517d7e969745ce9d3bddbe2137e535eb51addf5ac",
+      "local_path": "test/corpus/laberning-78385ec/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -4176,24 +4437,33 @@
         "absent"
       ],
       "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
         "native_parser": "all_frames",
-        "public_crypto": "public_vectors_only",
+        "public_crypto": "public_key_vectors",
         "behavior_tests": [
           "test/test_laberning_corpus.py::test_unenrolled_bursts_are_phy_evidence"
         ],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
-      "policy_era": "historical_pre_ADR0119",
+      "in_upstream_snapshot": true,
       "evidence": [
         "sdr_on_air",
         "public_key_vector"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276.yaml",
+          "sha256": "a0f50093a48fe90a23ce62edf07b1380657eff22abaf85cbff3e3b1c3f9d796a",
+          "git_blob_sha1": "8b284c17b3616581bc517b11b830207426e6e5e4"
+        }
+      ],
+      "policy_era": "historical_pre_ADR0119"
     },
     {
       "id": "unidentified_1w_remote_oneway_execute",
@@ -4811,9 +5081,9 @@
     {
       "id": "somfy_izymo_dimmer_pairing_discover_confirm_ack_unanswered_sx1262",
       "upstream_path": "tests/corpus/captures/pairing/somfy_izymo_dimmer_pairing_discover_confirm_ack_unanswered_sx1262.yaml",
-      "git_blob_sha1": "cb10370bee06d4e9dd5687aaf343d694a66adc20",
-      "sha256": "6f1099df295e3cde2f4d7c91e1fe94228e8facc9edd42f366dea9cd0334e6a37",
-      "local_path": "test/corpus/laberning-c82d38f/pairing/somfy_izymo_dimmer_pairing_discover_confirm_ack_unanswered_sx1262.yaml",
+      "git_blob_sha1": "98577a1e91a2a2398fd8381cfbc763f53f62a0df",
+      "sha256": "33abf7346c85985a43c2684a2ca75a7876d326e510938ab6a6ca495e1960f099",
+      "local_path": "test/corpus/laberning-78385ec/pairing/somfy_izymo_dimmer_pairing_discover_confirm_ack_unanswered_sx1262.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -4838,6 +5108,14 @@
       "in_upstream_snapshot": true,
       "evidence": [
         "source_fragment_check_notes"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/pairing/somfy_izymo_dimmer_pairing_discover_confirm_ack_unanswered_sx1262.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-c82d38f/pairing/somfy_izymo_dimmer_pairing_discover_confirm_ack_unanswered_sx1262.yaml",
+          "sha256": "6f1099df295e3cde2f4d7c91e1fe94228e8facc9edd42f366dea9cd0334e6a37",
+          "git_blob_sha1": "cb10370bee06d4e9dd5687aaf343d694a66adc20"
+        }
       ]
     },
     {
@@ -5397,6 +5675,39 @@
       "in_upstream_snapshot": true
     },
     {
+      "id": "atlantic_adelis_probe_frost_free_and_summer",
+      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_frost_free_and_summer.yaml",
+      "git_blob_sha1": "9a5f99b30976b35fbb903d46299293ff5a3fa222",
+      "sha256": "bd3c92d37601b9ba05bf2f991883e3d52b094e5e0ab41cca8803ef542a37d572",
+      "local_path": "test/corpus/laberning-78385ec/probe/atlantic_adelis_probe_frost_free_and_summer.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "github-issue",
+      "radio": "sx1276",
+      "key_mode": "unknown",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 6,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "not_verified_key_unknown",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/probe/atlantic_adelis_probe_frost_free_and_summer.yaml"
+    },
+    {
       "id": "atlantic_adelis_probe_mode_reads",
       "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_mode_reads.yaml",
       "git_blob_sha1": "9d12ff6eb7edd50bce0864388e704937d368dea4",
@@ -5461,9 +5772,9 @@
     {
       "id": "atlantic_adelis_probe_register_01_sweep_drying",
       "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_register_01_sweep_drying.yaml",
-      "git_blob_sha1": "4647d8b6d5f202d6b2bf8ef870114973cb04d744",
-      "sha256": "996902d83b06e7f44929dc19f2b09f722dc3dede56078869aeb3651ed3d7c3bf",
-      "local_path": "test/corpus/laberning-ecc08c9/probe/atlantic_adelis_probe_register_01_sweep_drying.yaml",
+      "git_blob_sha1": "234e6e49609b7c21447c68766dd084c25bedccc6",
+      "sha256": "b51188f92d6190ba0ab319ed7ee5deb213c228848da1afe564cb3b8dcaacbf55",
+      "local_path": "test/corpus/laberning-78385ec/probe/atlantic_adelis_probe_register_01_sweep_drying.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
@@ -5474,20 +5785,29 @@
         "absent"
       ],
       "frame_count": 64,
+      "phy_support": "no_new_hardware_qualification",
       "physical_motion_evidence": "unknown",
-      "source_url": "https://github.com/laberning/home_io_control/blob/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774/tests/corpus/captures/probe/atlantic_adelis_probe_register_01_sweep_drying.yaml",
       "coverage": {
         "source_integrity": "all_original_bytes",
         "host_schema_crc_key_safety": "all_frames",
-        "native_parser": "sampled",
+        "native_parser": "bounded_sample",
         "public_crypto": "not_verified_key_unknown",
         "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
+      "in_upstream_snapshot": true,
       "evidence": [
         "receive_only"
       ],
-      "in_upstream_snapshot": true
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/probe/atlantic_adelis_probe_register_01_sweep_drying.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-ecc08c9/probe/atlantic_adelis_probe_register_01_sweep_drying.yaml",
+          "sha256": "996902d83b06e7f44929dc19f2b09f722dc3dede56078869aeb3651ed3d7c3bf",
+          "git_blob_sha1": "4647d8b6d5f202d6b2bf8ef870114973cb04d744"
+        }
+      ]
     },
     {
       "id": "atlantic_adelis_probe_status_mp_fp",
@@ -5581,6 +5901,39 @@
         "receive_only"
       ],
       "in_upstream_snapshot": true
+    },
+    {
+      "id": "atlantic_adelis_probe_temporary_override_held",
+      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_temporary_override_held.yaml",
+      "git_blob_sha1": "652f509688d93100abb2eaace20d079553e23fc2",
+      "sha256": "80aa0451f07f2ead94e3a3fad622fccd0a9893d9acddfb5b377dcf53e2d40fa7",
+      "local_path": "test/corpus/laberning-78385ec/probe/atlantic_adelis_probe_temporary_override_held.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "github-issue",
+      "radio": "sx1276",
+      "key_mode": "unknown",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "not_verified_key_unknown",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/probe/atlantic_adelis_probe_temporary_override_held.yaml"
     },
     {
       "id": "atlantic_alfea_probe_outdoor_temperature_sx1276",
@@ -5839,14 +6192,13 @@
     {
       "id": "sauter_guelma_probe_status_fp_high",
       "upstream_path": "tests/corpus/captures/probe/sauter_guelma_probe_status_fp_high.yaml",
-      "git_blob_sha1": "0987c26d4395536124d8fd404ca48caf66a5eb58",
-      "sha256": "be9cd90ee61263637bd64f49d8ec0ca24f8cec766dc93dd7eaeb45aeee7903e5",
-      "local_path": "test/corpus/laberning-pr248-ca3ffd6/probe/sauter_guelma_probe_status_fp_high.yaml",
-      "source_url": "https://github.com/rambobinator/home_io_control/blob/ca3ffd62ee1408cc15fde6fed3e1a3488dd31c21/tests/corpus/captures/probe/sauter_guelma_probe_status_fp_high.yaml",
+      "git_blob_sha1": "0404c2a7daad71ac8ccb935f6e038f261ce17b93",
+      "sha256": "802a3c8e6bfa12b031cac4c26928e2cdc1fa8f5966ae30e5cdf7b16c02560454",
+      "local_path": "test/corpus/laberning-78385ec/probe/sauter_guelma_probe_status_fp_high.yaml",
       "classification": "original_imported",
       "artifact_status": "original_imported",
       "reused_existing": false,
-      "origin": "own-hardware",
+      "origin": "github-issue",
       "radio": "sx1262",
       "key_mode": "unknown",
       "crc_modes": [
@@ -5861,12 +6213,54 @@
         "native_parser": "all_frames",
         "public_crypto": "not_verified_key_unknown",
         "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
         "physical_motion": "unknown"
       },
       "in_upstream_snapshot": true,
       "evidence": [
         "receive_only"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/probe/sauter_guelma_probe_status_fp_high.yaml",
+      "history": [
+        {
+          "local_path": "test/corpus/laberning-pr248-ca3ffd6/probe/sauter_guelma_probe_status_fp_high.yaml",
+          "sha256": "be9cd90ee61263637bd64f49d8ec0ca24f8cec766dc93dd7eaeb45aeee7903e5",
+          "git_blob_sha1": "0987c26d4395536124d8fd404ca48caf66a5eb58"
+        }
       ]
+    },
+    {
+      "id": "sauter_hekla_probe_occupancy_reads_sx1262",
+      "upstream_path": "tests/corpus/captures/probe/sauter_hekla_probe_occupancy_reads_sx1262.yaml",
+      "git_blob_sha1": "02f373891057f2010d3b3e8bd352c15e77ea2e46",
+      "sha256": "afcdf7a7069a70c54b12b9518ba24c89739c110a56a70a46b2971fa0f433f060",
+      "local_path": "test/corpus/laberning-78385ec/probe/sauter_hekla_probe_occupancy_reads_sx1262.yaml",
+      "classification": "original_imported",
+      "artifact_status": "original_imported",
+      "reused_existing": false,
+      "origin": "github-issue",
+      "radio": "sx1262",
+      "key_mode": "unknown",
+      "crc_modes": [
+        "absent"
+      ],
+      "frame_count": 4,
+      "phy_support": "no_new_hardware_qualification",
+      "physical_motion_evidence": "unknown",
+      "coverage": {
+        "source_integrity": "all_original_bytes",
+        "host_schema_crc_key_safety": "all_frames",
+        "native_parser": "all_frames",
+        "public_crypto": "not_verified_key_unknown",
+        "behavior_tests": [],
+        "correlation_radio_publication": "selected tests only; other fixtures parser/crypto only",
+        "physical_motion": "unknown"
+      },
+      "in_upstream_snapshot": true,
+      "evidence": [
+        "source_frame_sequence"
+      ],
+      "source_url": "https://github.com/laberning/home_io_control/blob/78385ecdbf18cb7b78a963aad9486bc22f4e5f8e/tests/corpus/captures/probe/sauter_hekla_probe_occupancy_reads_sx1262.yaml"
     },
     {
       "id": "sauter_tahual_probe_energy_register",
@@ -8042,412 +8436,152 @@
       "scope": "existing partial excerpts; originals now retained independently"
     }
   ],
-  "previous_commit": "c82d38f47901b71c1c63413e638241dbe1aa2d06",
-  "upstream_inventory_sha256": "f80bfd286257bb6a5e5a2dd02864303ab91ca6872731ddc14046570af6dff132",
+  "previous_commit": "ecc08c9b620fff1e01c5c660dec8c4acd6eb6774",
+  "upstream_inventory_sha256": "7f930578f588646a6a3ca07496e809509a74942512c8953aa606c2a526cc6fab",
   "inventory_delta": [
     {
-      "upstream_path": "tests/corpus/captures/discovery/somfy_awning_discovery_spe_paired_rollcall.yaml",
-      "status": "changed",
-      "previous_sha256": "8f00650f5278fd96bd03325fc5a315ff9bca7fffc0809175a25ac6b0ddeca38f",
-      "previous_path": "test/corpus/laberning-c82d38f/discovery/somfy_awning_discovery_spe_paired_rollcall.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/discovery/somfy_izymo_dimmer_discovery_spe_paired_rollcall.yaml",
-      "status": "changed",
-      "previous_sha256": "92cbc0f54214a806c105b03313a6b6504c2bdeb4933347431233607fce70f105",
-      "previous_path": "test/corpus/laberning-c82d38f/discovery/somfy_izymo_dimmer_discovery_spe_paired_rollcall.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/enrollment/reference_1w_enrollment_add_controller_kat.yaml",
-      "status": "changed",
-      "previous_sha256": "2461410e137bae355197238d2100b3f134a2e17fdc9aade288fe8064ff0b7290",
-      "previous_path": "test/corpus/laberning-c82d38f/enrollment/reference_1w_enrollment_add_controller_kat.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/enrollment/somfy_izymo_dimmer_enrollment_add_controller_with_mac_sx1276.yaml",
-      "status": "changed",
-      "previous_sha256": "d7c4fe094442ffdee3ae2f1773cd6c681df15055a2bf2bf1c4519896392ad82c",
-      "previous_path": "test/corpus/laberning-c82d38f/enrollment/somfy_izymo_dimmer_enrollment_add_controller_with_mac_sx1276.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/enrollment/somfy_izymo_dimmer_enrollment_remove_controller_in_prog_window_sx1276.yaml",
-      "status": "added"
-    },
-    {
       "upstream_path": "tests/corpus/captures/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml",
-      "status": "changed",
-      "previous_sha256": "176ce5c556619954ec773822672ee12971bf1ae54e3c9205859119349da4fa62",
-      "previous_path": "test/corpus/laberning-c82d38f/enrollment/somfy_smoove_enrollment_add_and_remove_controller_sx1276.yaml"
+      "status": "modified"
     },
     {
-      "upstream_path": "tests/corpus/captures/enrollment/somfy_smoove_enrollment_monitor_sx1276.yaml",
-      "status": "changed",
-      "previous_sha256": "648d1c4c941e5cc767159dd90c034434ad5746b9996742db50981a8f2f5dec37",
-      "previous_path": "test/corpus/laberning-c82d38f/enrollment/somfy_smoove_enrollment_monitor_sx1276.yaml"
+      "upstream_path": "tests/corpus/captures/exchange/sauter_guelma_exchange_register_read.yaml",
+      "status": "modified"
     },
     {
-      "upstream_path": "tests/corpus/captures/enrollment/somfy_smoove_enrollment_prog_press_on_air.yaml",
+      "upstream_path": "tests/corpus/captures/exchange/sauter_guelma_exchange_register_write.yaml",
+      "status": "modified"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/exchange/somfy_smoove_am_exchange_priority_lock_sx1262.yaml",
       "status": "added"
     },
     {
-      "upstream_path": "tests/corpus/captures/enrollment/synthetic_enrollment_velux_kli_prog_sweep.yaml",
-      "status": "changed",
-      "previous_sha256": "d80911e31da07ee721ae13ebc89b8d4b6e6db3c6dcb12d935baf8f5112d9472c",
-      "previous_path": "test/corpus/laberning-c82d38f/enrollment/synthetic_enrollment_velux_kli_prog_sweep.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/atlantic_calypso_exchange_register_read.yaml",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_identify_after_switch_sx1262.yaml",
       "status": "added"
     },
     {
-      "upstream_path": "tests/corpus/captures/exchange/atlantic_thermor_exchange_write_private_param.yaml",
-      "status": "removed_upstream",
-      "previous_sha256": "fe3dc97f2e87f41dd4c01ecf97c34417cd5abfe59890aed927f10d38b3ccdc29",
-      "previous_path": "test/corpus/laberning-c82d38f/exchange/atlantic_thermor_exchange_write_private_param.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/sauter_hekla_exchange_night_light_brightness_levels_sx1262.yaml",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_open_in_both_modes_sx1262.yaml",
       "status": "added"
     },
     {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_awning_exchange_close_short_sx1262.yaml",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_switch_to_auto_sx1262.yaml",
       "status": "added"
     },
     {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_awning_exchange_force_open_sx1276.yaml",
-      "status": "changed",
-      "previous_sha256": "cfa91d3f115d864a1e24ed8d8546190271fe022b11ac3f1da64890cc4469e469",
-      "previous_path": "test/corpus/laberning-c82d38f/exchange/somfy_awning_exchange_force_open_sx1276.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_awning_exchange_open_short_sx1262.yaml",
+      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_am_oneway_switch_to_manual_sx1262.yaml",
       "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_awning_exchange_set_position_25_short_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_awning_exchange_stop_short_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_off_short_lr1121.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_off_short_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_off_short_sx1276.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_on_short_lr1121.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_on_short_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_on_short_sx1276.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_set_brightness_50_short_lr1121.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_set_brightness_50_short_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_set_brightness_50_short_sx1276.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_set_brightness_75_short_lr1121.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_set_brightness_75_short_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/somfy_izymo_dimmer_exchange_set_brightness_75_short_sx1276.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/thermor_pilot_wire_interface_exchange_heating_level_execute.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/velux_sml_exchange_execute_ack_waiting_for_power_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/exchange/wisniowski_moto1000_exchange_session_interrupted_after_unconfirmed_stop.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_dim_close_extended_fp.yaml",
-      "status": "changed",
-      "previous_sha256": "cdb83aceb59c1826e15f5594c0997a27e2e366f1658450a46370a09e7fcaf9e5",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/somfy_smoove_oneway_dim_close_extended_fp.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_dim_stop_extended_fp.yaml",
-      "status": "changed",
-      "previous_sha256": "9f0f9d19cff92264b24ff032c8e9cde24e2606c88ab234554040b1ee2338a1b1",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/somfy_smoove_oneway_dim_stop_extended_fp.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_execute_current.yaml",
-      "status": "removed_upstream",
-      "previous_sha256": "86a4d06500b9f802322a53bba6d7fb269d27c30fcd62e0a5ee6c6b9a998e7ebd",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/somfy_smoove_oneway_execute_current.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_held_press_on_air.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_hold_to_dim_sx1276.yaml",
-      "status": "changed",
-      "previous_sha256": "0c7c54ffc2b72474f034a72b4bbbb86a4176d88cf782ce1be0c9643baecc1c74",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/somfy_smoove_oneway_hold_to_dim_sx1276.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_short_press_on_air.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_write_private_a.yaml",
-      "status": "removed_upstream",
-      "previous_sha256": "323fe08afe6d9872085d787c7d72d229848a0a6c8526e3051cdf59e2448df72b",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/somfy_smoove_oneway_write_private_a.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/somfy_smoove_oneway_write_private_favorite.yaml",
-      "status": "removed_upstream",
-      "previous_sha256": "ef61a1954325c767dd8fcac85ba87257fb3e8fe5b14e5b64af9cb20eb1bc9e82",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/somfy_smoove_oneway_write_private_favorite.yaml"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_lr1121.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1262.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_low_power_burst_sx1276.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_lr1121.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1262.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_short_burst_sx1276.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_lr1121.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1262.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
       "upstream_path": "tests/corpus/captures/oneway/unenrolled_window_opener_oneway_stop_somfy_default_burst_sx1276.yaml",
-      "status": "added"
+      "status": "modified"
     },
     {
-      "upstream_path": "tests/corpus/captures/oneway/unidentified_1w_remote_oneway_execute.yaml",
-      "status": "removed_upstream",
-      "previous_sha256": "5cad7fc1c9d72627362c0b9361a8b7b06b7c634fac8fa73a06ab046ad92f89db",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/unidentified_1w_remote_oneway_execute.yaml"
+      "upstream_path": "tests/corpus/captures/pairing/somfy_izymo_dimmer_pairing_discover_confirm_ack_unanswered_sx1262.yaml",
+      "status": "modified"
     },
     {
-      "upstream_path": "tests/corpus/captures/oneway/unidentified_1w_remote_oneway_execute_open_and_stop_acei_61_sx1276.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/unidentified_1w_remote_oneway_write_private_a.yaml",
-      "status": "removed_upstream",
-      "previous_sha256": "bad17381864e07c6a8868b59bd894b1017b7a0ebf6fd508edfcbf6e6130b4130",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/unidentified_1w_remote_oneway_write_private_a.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/unidentified_1w_remote_oneway_write_private_b.yaml",
-      "status": "removed_upstream",
-      "previous_sha256": "2d82eaa7e84688a78c75a8e7f173f51b97a407d293a24994d9b5ac681edfb156",
-      "previous_path": "test/corpus/laberning-c82d38f/oneway/unidentified_1w_remote_oneway_write_private_b.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/oneway/unidentified_1w_remote_oneway_write_private_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/pairing/atlantic_agilia_pairing_key_pull_heater_rollcall.yaml",
-      "status": "changed",
-      "previous_sha256": "d95e02323f4094e7a0f1c22ee548844eba270612ce2c1df3c21c4152eaec3e9e",
-      "previous_path": "test/corpus/atlantic-20261020/atlantic_agilia_pairing_key_pull_heater_rollcall.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/pairing/somfy_connectivity_kit_pairing_key_extraction_stall.yaml",
-      "status": "changed",
-      "previous_sha256": "9e930f09d2745a3f4030ca8ed1648b8174eb427f1a0837c08f811dda8f389b17",
-      "previous_path": "test/corpus/laberning-c82d38f/pairing/somfy_connectivity_kit_pairing_key_extraction_stall.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/pairing/velux_kig300_pairing_key_extraction_stall.yaml",
-      "status": "changed",
-      "previous_sha256": "f1c7b75cff6d9c756d79c04e7b95d61147d66f070aa2a998972902a169331613",
-      "previous_path": "test/corpus/laberning-c82d38f/pairing/velux_kig300_pairing_key_extraction_stall.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/pairing/velux_kux100_pairing_full.yaml",
-      "status": "changed",
-      "previous_sha256": "b602da161aa5b3d456807dc9120fe34188ed4fe65c76ed28e7cfd5335ab50f5b",
-      "previous_path": "test/corpus/laberning-c82d38f/pairing/velux_kux100_pairing_full.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_boost_remaining.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_mode_reads.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_register_01_sweep.yaml",
+      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_frost_free_and_summer.yaml",
       "status": "added"
     },
     {
       "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_register_01_sweep_drying.yaml",
+      "status": "modified"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_temporary_override_held.yaml",
       "status": "added"
     },
     {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_status_mp_fp.yaml",
+      "upstream_path": "tests/corpus/captures/probe/sauter_guelma_probe_status_fp_high.yaml",
+      "status": "modified"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/probe/sauter_hekla_probe_occupancy_reads_sx1262.yaml",
       "status": "added"
     },
     {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_status_mp_fp_programme.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_adelis_probe_temperature_in_force.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_calypso_probe_status_fp_high.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/atlantic_calypso_probe_status_mp_fp.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/multi_somfy_probe_private2_short_form.yaml",
-      "status": "changed",
-      "previous_sha256": "d93fdd38129b74d5f9433c3c37b88c5a0524dab2c82cf5b9f4c942497fab42b4",
-      "previous_path": "test/corpus/laberning-c82d38f/probe/multi_somfy_probe_private2_short_form.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_awning_probe_get_info2_sx1262.yaml",
-      "status": "changed",
-      "previous_sha256": "04b063be12838606cd96396a1a559f36108805a7bc182d470696adfca0a32bef",
-      "previous_path": "test/corpus/laberning-c82d38f/probe/somfy_awning_probe_get_info2_sx1262.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_awning_probe_private2_short_favorite_after_reprogram_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_awning_probe_private2_short_favorite_restored_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_awning_probe_private2_short_favorite_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_awning_probe_private2_short_index7_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_awning_probe_private2_short_index9_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_izymo_dimmer_probe_get_info2_sx1262.yaml",
-      "status": "changed",
-      "previous_sha256": "939008afecae977765b80575632b8b8c7480a4841133f60c1db0b654882c6079",
-      "previous_path": "test/corpus/laberning-c82d38f/probe/somfy_izymo_dimmer_probe_get_info2_sx1262.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_izymo_dimmer_probe_private2_short_favorite_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_pergola_louver_probe_get_info2_sx1262.yaml",
-      "status": "changed",
-      "previous_sha256": "ec9a75ca7b04faf89b9decc7c935769b7fbfb6a86bccb0bd562f2ba3a1bb525e",
-      "previous_path": "test/corpus/captures/probe/somfy_pergola_louver_probe_get_info2_sx1262.yaml"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_rs100_probe_get_info1_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_rs100_probe_read_object_a601_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_rs100_probe_subscribe_event_battery_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_rs100_probe_subscribe_event_daylight_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/somfy_rs100_probe_subscribe_event_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/velux_sml_probe_execution_state_waiting_then_executing_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/velux_sml_probe_status_mp_fp_waiting_for_power.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/probe/wisniowski_moto1000_probe_private2_partial_position.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/statuspoll/somfy_awning_statuspoll_close_with_remaining_time_predicted_end_read_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/statuspoll/velux_sml_statuspoll_queued_by_hub_sx1262.yaml",
-      "status": "added"
-    },
-    {
-      "upstream_path": "tests/corpus/captures/statuspoll/velux_sml_statuspoll_queued_by_remote_sx1262.yaml",
-      "status": "added"
+      "upstream_path": "tests/corpus/captures/enrollment/somfy_izymo_dimmer_enrollment_add_controller_with_mac_sx1276.yaml",
+      "status": "removed"
     }
-  ]
+  ],
+  "excluded_inventory": [
+    {
+      "upstream_path": "tests/corpus/captures/exchange/velux_klr200_exchange_execute_open_2g4.yaml",
+      "git_blob_sha1": "f13f126daf43d31ba57bf2445e2fbc0353181cb7",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/exchange/velux_skylight_blind_exchange_execute_answer_46ms_2g4.yaml",
+      "git_blob_sha1": "949f76afd97b20cd7110f14c30ed251f8048db73",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/exchange/velux_skylight_blind_exchange_execute_answer_47ms_2g4.yaml",
+      "git_blob_sha1": "7d6cee01766444bd0fc65271cad96b9a48e0f163",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/probe/velux_klf200_probe_private_function_01_2g4.yaml",
+      "git_blob_sha1": "91f70602424e54d386c3927ad33ed3825ad2c54e",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/probe/velux_klf200_probe_status_poll_timed_2g4.yaml",
+      "git_blob_sha1": "bf76c2c6f267d014533ac64d1f7bc6d2dbc81181",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/probe/velux_klr200_probe_copy_remote_record_reads_2g4.yaml",
+      "git_blob_sha1": "0eb613df69b9cba986271ad66e7ba075eea4696b",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/probe/velux_klr200_probe_status_poll_timed_2g4.yaml",
+      "git_blob_sha1": "22ea8cf721dd2f281a68649e36fbb0ef16020dfc",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/statuspoll/velux_skylight_blind_statuspoll_hub_request_resting_2g4.yaml",
+      "git_blob_sha1": "46192a53f51f5fadc8caa8efd1318f8a156f5449",
+      "reason": "2.4 GHz excluded"
+    },
+    {
+      "upstream_path": "tests/corpus/captures/statuspoll/velux_skylight_blind_statuspoll_hub_request_setting_off_2g4.yaml",
+      "git_blob_sha1": "bfea45864cf9cf12ca4cc7548c9ddfdfb62ccde3",
+      "reason": "2.4 GHz excluded"
+    }
+  ],
+  "historical_manifest": "test/corpus/manifests/ecc08c9b620fff1e01c5c660dec8c4acd6eb6774.json"
 }

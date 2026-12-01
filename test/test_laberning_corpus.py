@@ -18,15 +18,20 @@ class OriginalCorpusTests(unittest.TestCase):
         cls.by_id = {doc["id"]:(entry,doc) for entry,doc in cls.loaded}
 
     def test_pinned_original_inventory_and_existing_copies(self):
-        self.assertEqual(len(self.loaded),246)
-        snapshot = [(e, d) for e, d in self.loaded if e["in_upstream_snapshot"]]
-        self.assertEqual(len(snapshot), 239)
-        self.assertEqual(sum(len(d["frames"]) for e, d in snapshot), 1606)
-        report = corpus.inventory_report(self.manifest)
-        self.assertEqual(sum(change["status"] == "added" for change in report["changes"]), 62)
-        self.assertTrue(all(change["classification"] == "original_imported" for change in report["changes"] if change["status"] == "added"))
-        self.assertEqual(sum(e["reused_existing"] for e,d in self.loaded),16)
-        self.assertEqual(sum(len(d["frames"]) for e,d in self.loaded),1616)
+        previous = json.loads((ROOT / self.manifest['historical_manifest']).read_text())
+        previous_paths = {e['upstream_path'] for e in previous['entries']}
+        current_paths = {e['upstream_path'] for e, _ in self.loaded}
+        self.assertTrue(previous_paths <= current_paths)
+        self.assertEqual(len(self.loaded), 254)
+        self.assertEqual(sum(e['in_upstream_snapshot'] for e, _ in self.loaded), 246)
+        self.assertEqual(sum(len(d['frames']) for e, d in self.loaded), 1650)
+        for entry, _ in self.loaded:
+            for historical in entry.get('history', []):
+                data = (ROOT / historical['local_path']).read_bytes()
+                self.assertEqual(corpus.digest(data), historical['sha256'])
+                self.assertEqual(corpus.git_blob(data), historical['git_blob_sha1'])
+        self.assertEqual(len(self.manifest['excluded_inventory']), 9)
+        self.assertTrue(all(d.get('phy', 'io_868') == 'io_868' for _, d in self.loaded))
 
     def test_velux_keyed_rollcall_is_five_crc_preserved_receive_only_replies(self):
         _, doc = self.by_id["velux_window_discovery_keyed_rollcall_flipper_cc1101"]
@@ -49,7 +54,7 @@ class OriginalCorpusTests(unittest.TestCase):
             "sauter_guelma_probe_status_fp_high",
         ):
             entry, doc = self.by_id[identity]
-            self.assertIn("ca3ffd62ee1408cc15fde6fed3e1a3488dd31c21", entry["source_url"])
+            self.assertIn(self.manifest["commit"], entry["source_url"])
             self.assertEqual(doc["key"], "unknown")
             self.assertTrue(all((f["dir"], f["crc"]) == ("rx", "absent") for f in doc["frames"]))
         frames = self.by_id["sauter_guelma_probe_status_fp_high"][1]["frames"]
@@ -78,7 +83,7 @@ class OriginalCorpusTests(unittest.TestCase):
                     self.assertEqual(entry["policy_era"], "historical_pre_ADR0119")
 
     def test_evidence_report_does_not_treat_fragment_or_rekeying_as_live_proof(self):
-        report = {row["id"]: row for row in corpus.inventory_report(self.manifest)["changes"]}
+        report = {row["id"]: row for row in self.manifest["entries"]}
         self.assertIn("source_fragment_check_notes",
                       report["wisniowski_moto1000_exchange_session_interrupted_after_unconfirmed_stop"]["evidence"])
         self.assertIn("reconstruction_check_notes", report["velux_kux100_pairing_full"]["evidence"])
