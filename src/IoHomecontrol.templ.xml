@@ -24,6 +24,7 @@
           <op:part name="IOHCProfileObjects" href="IoHomeProfileObjects.dynamic.part.xml" instances="1">
             <op:param name="PRODUCT_CC" value="%CC%"/><op:param name="IOHC_TT" value="%TT%"/>
           </op:part>
+          <op:part name="IOHCManualMode" href="IoHomeManualMode.dynamic.part.xml" instances="1"><op:param name="PRODUCT_CC" value="%CC%"/></op:part>
           <Static>
             <Parameters>
               <!-- Per-channel parameters -->
@@ -476,6 +477,7 @@
                         <choose ParamRefId="%AID%_UP-%TT%%CC%009_R-%TT%%CC%00901"><when test="0">
                           <op:usePart name="IOHCProfileObjects" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCLimitation" xpath="//Dynamic/*"/>
+                          <op:usePart name="IOHCManualMode" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCSensors" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCBattery" xpath="//Dynamic/*"/>
                           <op:usePart name="IOHCHeating" xpath="//Dynamic/*"/>

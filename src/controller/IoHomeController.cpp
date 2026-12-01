@@ -13236,6 +13236,16 @@ bool IoHomeController::buildTxFrame(const IoHomeQueueEntry &iEntry)
     return true;
 }
 
+IoHomeOneWayMode IoHomeController::linkedOneWayMode(uint8_t channel) const {
+    if(channel>=16||!mModule)return IoHomeOneWayMode::None;
+    const auto &e=mOneWayModes[channel];
+    const auto *sender=mModule->remoteMap().findRemote(e.sender);
+    if(!sender||std::memcmp(sender->key,e.senderKey,16)||
+       !sampleIdentityMatches(channel,e.node,e.key,e.revision))return IoHomeOneWayMode::None;
+    bool linked=false;for(uint8_t i=0;i<sender->linkCount;++i)linked|=sender->linkedDevices[i]==e.node;
+    return linked?e.mode:IoHomeOneWayMode::None;
+}
+
 void IoHomeController::dispatchRxFrame()
 {
     if (!mModule)
@@ -13276,6 +13286,27 @@ void IoHomeController::dispatchRxFrame()
     const bool foreignSource=lSrcNode!=mOwnNodeId &&
         getAddressClass(lSrcNode)==IoHomeAddressClass::Unicast;
     const IoHomeRemoteEntry *lRemote=foreignSource ? mModule->remoteMap().findRemote(lSrcNode) : nullptr;
+    const auto modeReport=ioHomeDecodeOneWayMode(mRxFrame);
+    if(modeReport.mode!=IoHomeOneWayMode::None) {
+        // Recognized layout is never a STOP or movement event, including unknown raw state.
+        auto *remote=mModule->remoteMap().findRemote(lSrcNode);
+        if(!remote||mPassiveMode||!mTrustRxPosition||modeReport.mode==IoHomeOneWayMode::Unknown)return;
+        bool keyPresent=false;for(auto b:remote->key)keyPresent|=b!=0;
+        const uint16_t sequence=uint16_t(mRxFrame.data[9])<<8|mRxFrame.data[10];
+        uint8_t transcript[10]={uint8_t(IoHomeCommand::Execute)};std::memcpy(transcript+1,mRxFrame.data,9);
+        if(!keyPresent||sequence<=remote->sequenceNum||
+           !IoHomeCrypto::verifyHmac1W(transcript,sizeof(transcript),sequence,mRxFrame.hmac,remote->key))return;
+        remote->sequenceNum=sequence;
+        for(uint8_t link=0;link<remote->linkCount;++link) {
+            auto *channel=channelForNode(remote->linkedDevices[link]);const uint8_t index=channelIndexFor(channel);
+            if(!channel||index>=16||!channel->isPaired()||!channel->allowsActuatorControls())continue;
+            auto &e=mOneWayModes[index];e.mode=modeReport.mode;e.node=channel->getNodeId();
+            e.revision=channel->productContextRevision();e.sender=lSrcNode;
+            std::memcpy(e.key,channel->getEncryptionKey(),16);std::memcpy(e.senderKey,remote->key,16);
+        }
+        return;
+    }
+
     const auto kind=ioHomeForeignKind(mRxFrame);
     auto count=[](uint32_t &value){if(value!=UINT32_MAX)++value;};
     if (foreignSource && lDestNode!=mOwnNodeId) {

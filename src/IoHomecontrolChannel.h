@@ -57,6 +57,8 @@ public:
   bool limitationKoValid() const;
   void printLimitationStatus();
   void updateLimitationStatus();
+  void updateManualMode();
+  bool mManualPublished=false,mManualValid=false,mManualValue=false,mManualValidityPublished=false;
   void processInputKo(uint8_t iIoIndex, GroupObject &iKo);
   bool restoreLastKnownStateAfterStartup();
 

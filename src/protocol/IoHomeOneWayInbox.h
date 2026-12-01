@@ -1,5 +1,6 @@
 #pragma once
 #include "IoHomeForeignActivity.h"
+#include "IoHomeOneWayMode.h"
 
 // Physical copies, distinct wire commands and actionable Execute sequences
 // are observations. A button gesture or motor outcome cannot be reconstructed
@@ -17,7 +18,8 @@ struct IoHomeOneWayInbox {
     uint32_t physical=0,commands=0,logical=0,duplicates=0,dropped=0;
 
     static bool accepts(const IoHomeFrame &frame) {
-        return validBody(frame) && ioHomeForeignKind(frame) == IoHomeForeignKind::Write;
+        return validBody(frame) && (ioHomeForeignKind(frame) == IoHomeForeignKind::Write ||
+            ioHomeDecodeOneWayMode(frame).mode!=IoHomeOneWayMode::None);
     }
 
     bool observe(const IoHomeFrame &frame, uint32_t at) {

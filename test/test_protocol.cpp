@@ -25631,3 +25631,34 @@ TEST(controller_responder_ownership_rejects_nested_management_without_retune) {
     ASSERT_TRUE(!c.idleForManagedOperation());ASSERT_TRUE(!c.startPairing(0,0x654321));
     ASSERT_TRUE(!c.startKeyExtraction(10000));ASSERT_EQ(c.state(),state);ASSERT_EQ(c.radio().testTransmitCount(),sent);
 }
+
+TEST(protocol_smoove_mode_matches_original_layout_and_rejects_broad_stop) {
+    unsigned seen=0;
+    for(const auto &wire:LaberningOriginal::frames) {
+        if(std::strcmp(wire.capture,"somfy_smoove_am_oneway_switch_to_auto_sx1262")&&
+           std::strcmp(wire.capture,"somfy_smoove_am_oneway_switch_to_manual_sx1262"))continue;
+        IoHomeFrame f;ASSERT_TRUE(f.deserializeRawWithOptionalCrc(wire.bytes,wire.length));
+        const auto report=ioHomeDecodeOneWayMode(f);ASSERT_TRUE(report.mode==IoHomeOneWayMode::Auto||report.mode==IoHomeOneWayMode::Manual);++seen;
+        for(uint8_t at:{1,2,4,5,6,8}) {auto bad=f;bad.data[at]^=0xFF;ASSERT_EQ(ioHomeDecodeOneWayMode(bad).mode,IoHomeOneWayMode::None);}
+        auto unknown=f;unknown.data[7]=0xAA;ASSERT_EQ(ioHomeDecodeOneWayMode(unknown).mode,IoHomeOneWayMode::Unknown);
+        auto shortFrame=f;--shortFrame.dataLen;ASSERT_EQ(ioHomeDecodeOneWayMode(shortFrame).mode,IoHomeOneWayMode::None);
+        IoHomeOneWayInbox inbox;ASSERT_TRUE(inbox.observe(f,1));ASSERT_TRUE(!inbox.observe(f,2));
+        ++f.data[10];ASSERT_TRUE(inbox.observe(f,3));
+        ASSERT_EQ(ioHomeForeignKind(f),IoHomeForeignKind::Unknown);
+    }
+    ASSERT_TRUE(seen>=4);
+}
+TEST(controller_smoove_mode_requires_link_key_and_fresh_sequence) {
+    const uint8_t key[16]={1},remoteKey[16]={3};
+    IoHomeController c;IoHomecontrol m;IoHomecontrolChannel ch;initPaired2WControllerForTest(c,m,ch,0x123456,0x654321,key);
+    IoHomeFrame f;f.init();f.set1WMode();f.setSrcNode(0x111111);f.setDestNode(0x3F);f.commandId=IoHomeCommand::Execute;
+    const uint8_t data[]={1,0x5B,0xD2,0,0,0,0xFF,0,0xFF,0,1};std::memcpy(f.data,data,11);f.dataLen=11;f.hasHmac=true;
+    auto sign=[&](){uint8_t transcript[10]={0};std::memcpy(transcript+1,f.data,9);
+        IoHomeCrypto::createHmac1W(transcript,10,uint16_t(f.data[9])<<8|f.data[10],remoteKey,f.hmac);};
+    sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::None);
+    m.remoteMap().addRemote(0x111111,"A/M");m.remoteMap().setRemoteKey(0x111111,remoteKey);m.remoteMap().linkDevice(0x111111,0x654321);
+    ++f.data[10];sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::Manual);
+    f.data[7]=0x55;sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::Manual);
+    ++f.data[10];sign();ASSERT_TRUE(queueControllerPassiveFrame(c,f));ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::Auto);
+    ch.invalidateProductContext();ASSERT_EQ(c.linkedOneWayMode(0),IoHomeOneWayMode::None);
+}

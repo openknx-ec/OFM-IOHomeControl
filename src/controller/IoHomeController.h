@@ -1258,6 +1258,12 @@ public:
   const IoHomeCollisionEvidence &collisionFirst() const {return mCollisionFirst;}
   bool twoWayIdentityCollision() const { return mIdentityCollisionNode == mOwnNodeId && mOwnNodeId != 0; }
 
+  struct OneWayModeEvidence {
+    IoHomeOneWayMode mode=IoHomeOneWayMode::None;
+    uint32_t node=0,revision=0,sender=0;
+    uint8_t key[16]{},senderKey[16]{};
+  };
+  IoHomeOneWayMode linkedOneWayMode(uint8_t channel) const;
   bool resyncOneWayCounter(uint8_t channel,uint32_t expectedNode,uint16_t lastUsed,bool confirmed);
 
   // Set system key (16 bytes AES-128)
@@ -1699,6 +1705,7 @@ private:
   bool mExchangeAuthTxEndValid = false;
   ResponseTimingSample mLastResponseTimingSample{};
   DiagnosticFpSample mLastDiagnosticFpSample{};
+  OneWayModeEvidence mOneWayModes[16]{};
   bool mTrustRxPosition = true; // false while dispatching an immediate Execute reply
 
   // Passive UNKNOWN_86 (0x86) observation. No semantics are assumed; only the

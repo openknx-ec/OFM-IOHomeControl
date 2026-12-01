@@ -404,6 +404,7 @@ void IoHomecontrolChannel::loop()
     if(!knx.configured())return; // RF callbacks/console remain active; no ETS polling or KOs
 
     updateLimitationStatus();
+    updateManualMode();
     updateBatteryKo();
     updateProfileParameterValidity();
     publishProductState();
@@ -3149,4 +3150,20 @@ bool IoHomecontrolChannel::servicePredictedEnd(uint32_t now,bool paused)
     if(!queued){mPredictedEnd.at=mRfPollWaiting?mRfPollRetryAtMs:now+1000U+uint32_t(_channelIndex+1)*250U;return true;}
     if(mPredictedEnd.suppresses(mNextStatusPollMs))mNextStatusPollMs=0;
     mPredictedEnd.consume();return true;
+}
+
+void IoHomecontrolChannel::updateManualMode() {
+#ifdef ParamMAN_cEnabled
+    const auto mode=mController.linkedOneWayMode(_channelIndex);
+    const bool valid=ParamMAN_cEnabled&&isOperational()&&ParamIOHC_cActive&&!ParamIOHC_cSuspend&&
+        (mode==IoHomeOneWayMode::Auto||mode==IoHomeOneWayMode::Manual);
+    if(ParamMAN_cEnabled&&(!mManualValidityPublished||valid!=mManualValid)) {
+        knx.getGroupObject(MAN_KoCalcNumber(MAN_KocValid)).value(valid,Dpt(1,2));mManualValidityPublished=true;
+    }
+    if(!valid){mManualPublished=false;mManualValid=false;return;}
+    const bool manual=mode==IoHomeOneWayMode::Manual;
+    if(!mManualPublished||manual!=mManualValue)
+        knx.getGroupObject(MAN_KoCalcNumber(MAN_KocManual)).value(manual,Dpt(1,2));
+    mManualPublished=true;mManualValue=manual;mManualValid=true;
+#endif
 }
